@@ -33,24 +33,25 @@ function AppIcon({name,size=19}:{name:AppIconName;size?:number}){
 }
 
 type Category = string;
+type Attributes = Record<string,string[]>;
+type TargetRule = Record<string,string>;
+type TargetMode = 'fixed'|'random'|'sequential'|'manual';
+const CLASS_KEY='__stimulus_class__';
+const FFC_KEY='__ffc_category__';
+const memberships=(s:{category?:string;categories?:string[]})=>s.categories??(s.category?[s.category]:[]);
+const hasCategory=(s:{category?:string;categories?:string[]},c:string)=>memberships(s).includes(c);
+const TAG_KEY='__custom_tags__';
+const RULE_TAGS='__required_tags__';
+const tagsOf=(s:{attributes?:Attributes})=>s.attributes?.[TAG_KEY]??[];
+const requiredTags=(r:TargetRule):string[]=>{try{return JSON.parse(r[RULE_TAGS]??'[]');}catch{return [];}};
+const ruleLabel=(r:TargetRule)=>[r[CLASS_KEY],...requiredTags(r),r[FFC_KEY]].filter(Boolean).join(' / ');
+const migrateRule=(r:TargetRule):TargetRule=>({...r,[CLASS_KEY]:r[CLASS_KEY]??''});
 
-
-
-type Stimulus = { id: string; name: string; url: string; category: Category };
+type Stimulus = { id: string; name: string; url: string; category: Category; categories?:Category[]; attributes?:Attributes };
 
 
 
 const DEFAULT_CATEGORIES:Category[]=[];
-
-
-
-const inferCategory=(name:string, available:Category[], fallback:Category):Category => {
-
-  const prefix=name.toLowerCase().split(/[ _.-]/)[0].replace(/s$/,'');
-
-  return available.find(c=>c.toLowerCase()===prefix) || fallback;
-
-};
 
 
 
@@ -68,14 +69,14 @@ const seed: Stimulus[] = [];
 
 type Student = {id:string;name:string};
 type PhaseAnnotation = {id:string;sessionId?:string;date?:string;label:string};
-type SavedProgram = {phaseAnnotations?:PhaseAnnotation[];studentId?:string|null;id:string;name:string;target:string;arraySize:number;promptLevels:string[];prompt:string;reinforcePrompted:boolean;audioId:string|null;imageIds?:string[];masteryPercent?:number;masterySessions?:number|null;masteryDays?:number|null;errorCorrectionCount?:number;errorCorrectionPrompt?:string;therapistMode?:boolean};
+type SavedProgram = {phaseAnnotations?:PhaseAnnotation[];studentId?:string|null;id:string;name:string;target:string;attributeRules?:TargetRule[];targetMode?:TargetMode;arraySize:number;promptLevels:string[];prompt:string;reinforcePrompted:boolean;audioId:string|null;imageIds?:string[];masteryPercent?:number;masterySessions?:number|null;masteryDays?:number|null;errorCorrectionCount?:number;errorCorrectionPrompt?:string;therapistMode?:boolean};
 
 
 
 type TrialEdit = {trialIndex:number;time:string;before:{correct:boolean;selected:string;prompt:string;voided:boolean};after:{correct:boolean;selected:string;prompt:string;voided:boolean}};
 type SavedSession = {studentId?:string|null;id:string;program:string;programId?:string|null;time:string;trials:Trial[];edits?:TrialEdit[]};
 
-type MediaEntry = {id:string;name:string;kind:'image'|'audio';blob:Blob;category?:Category};
+type MediaEntry = {id:string;name:string;kind:'image'|'audio';blob:Blob;category?:Category;categories?:Category[];attributes?:Attributes};
 
 
 
@@ -119,7 +120,7 @@ async function mediaDelete(id:string){
 
 
 
-type BackupMedia = {id:string;name:string;kind:'image'|'audio';category?:Category;mime:string;data:string};
+type BackupMedia = {id:string;name:string;kind:'image'|'audio';category?:Category;categories?:Category[];attributes?:Attributes;mime:string;data:string};
 type DttBackup = {format:'dtt-workspace-backup';version:1|2;createdAt:string;programs:SavedProgram[];sessions:SavedSession[];categories:Category[];media:BackupMedia[];students?:Student[]};
 
 const blobAsDataUrl=(blob:Blob):Promise<string>=>new Promise((resolve,reject)=>{
@@ -148,6 +149,7 @@ const readJSON=<T,>(key:string,fallback:T):T=>{try{const raw=localStorage.getIte
 
 
 const uid = () => crypto.randomUUID();
+const normalize = (name:string) => name.trim().normalize('NFC').toLocaleLowerCase();
 
 const mix = <T,>(items:T[]):T[] => {
 
@@ -165,11 +167,11 @@ function App(){
 
 
 
- const [page,setPage] = useState<'students'|'setup'|'run'|'results'|'graphs'|'library'|'history'|'data'>('students');
+ const [page,setPage] = useState<'students'|'setup'|'create'|'run'|'results'|'graphs'|'library'|'history'|'data'>('students');
 
 
 
- const [program,setProgram] = useState('Receptive Identification — Animals');
+ const [program,setProgram] = useState('');
 
 
 
@@ -178,37 +180,45 @@ function App(){
 
 
  const [target,setTarget] = useState<Category>('');
+ const [attributeRules,setAttributeRules]=useState<TargetRule[]>([{[CLASS_KEY]:''}]);
+ const [targetMode,setTargetMode]=useState<TargetMode>('fixed');
+ const [attributeMode,setAttributeMode]=useState(true);
+ const [trialTarget,setTrialTarget]=useState('');
+ const trialTargetRef=useRef(''); const correctIdRef=useRef('');
+ const loadRules=(p:SavedProgram)=>{setAttributeMode(p.attributeRules!==undefined);setAttributeRules(p.attributeRules?.map(migrateRule)??[]);setTargetMode(p.targetMode??'fixed');const rs=p.attributeRules??[];setConfiguration(rs.some(r=>requiredTags(r).length>1)||rs[0]?.__configuration==='combined'?'combined':'single');try{setTagGroups(JSON.parse(rs[0]?.__groups??'[]').length?JSON.parse(rs[0].__groups):[{name:'Group 1',tags:[]}]);}catch{setTagGroups([{name:'Group 1',tags:[]}]);}};
 
  const [categories,setCategories] = useState<Category[]>(()=>readJSON('dtt-categories',DEFAULT_CATEGORIES));
 
  const [newCategory,setNewCategory] = useState('');
+ const [categoryBusy,setCategoryBusy] = useState(false);
+ const [bulkCategory,setBulkCategory]=useState('');
+ const [newTag,setNewTag]=useState('');
+ const [bulkTag,setBulkTag]=useState('');
+ const [tagFilter,setTagFilter]=useState('');
+ const allTags=Array.from(new Set(stimuli.flatMap(tagsOf))).sort();
+ const [manageCategory,setManageCategory] = useState('');
+ const [categoryLabel,setCategoryLabel] = useState('');
 
  const [activeProgramId,setActiveProgramId] = useState<string|null>(null);
 
  const [selectedProgramId,setSelectedProgramId] = useState('');
  const [graphProgramId,setGraphProgramId] = useState('');
- const [graphXAxis,setGraphXAxis] = useState<'session'|'date'>('session');
- const [graphStartDate,setGraphStartDate] = useState('');
- const [graphEndDate,setGraphEndDate] = useState('');
+ const [graphStartSession,setGraphStartSession]=useState('');
+ const [graphEndSession,setGraphEndSession]=useState('');
  const [phaseSessionId,setPhaseSessionId]=useState('');
- const [phaseDate,setPhaseDate]=useState('');
- const [phasePlacement,setPhasePlacement]=useState<'date'|'session'>('date');
  const [phaseLabel,setPhaseLabel]=useState('Intervention');
  const [editingPhaseId,setEditingPhaseId]=useState<string|null>(null);
  const [editingPhaseLabel,setEditingPhaseLabel]=useState('');
  const sessionRunId=useRef<string|null>(null);
 
- // null means all images in the shared library are included (legacy programs).
 
- const [includedImageIds,setIncludedImageIds] = useState<string[]|null>(null);
 
- const [uploadCategory,setUploadCategory] = useState<Category>('');
+
  const [libraryCategory,setLibraryCategory] = useState('all');
  const [librarySearch,setLibrarySearch] = useState('');
  const [libraryPage,setLibraryPage] = useState(1);
  const [libraryPageSize,setLibraryPageSize] = useState(24);
  const [librarySelected,setLibrarySelected] = useState<string[]>([]);
- const [libraryScope,setLibraryScope] = useState<'all'|'included'|'excluded'>('all');
 
 
 
@@ -284,6 +294,12 @@ function App(){
 
 
  const [choice,setChoice] = useState<string|null>(null);
+ const [waitingNext,setWaitingNext]=useState(false);
+ const [selectingTarget,setSelectingTarget]=useState(false);
+ const [manualIndex,setManualIndex]=useState('');
+ const [configuration,setConfiguration]=useState<'single'|'combined'>('single');
+
+ const [tagGroups,setTagGroups]=useState<{name:string;tags:string[]}[]>([{name:'Group 1',tags:[]}]);
 
 
 
@@ -306,12 +322,12 @@ function App(){
  const pausedRef=useRef(false);
  const pauseStartedRef=useRef<number|null>(null);
  const advanceEpochRef=useRef(0);
- const lastInitialRef=useRef<{array:Stimulus[];startedAt:number;number:number}|null>(null);
+ const lastInitialRef=useRef<{array:Stimulus[];startedAt:number;number:number;target:string;correctId:string}|null>(null);
  const trialCountRef=useRef(0);
  const openTherapist=()=>{setTherapistOpen(true);pauseSession();};
  const pauseSession=()=>{if(!pausedRef.current){pausedRef.current=true;pauseStartedRef.current=performance.now();setSessionPaused(true);advanceEpochRef.current++;}};
  const resumeSession=()=>{if(pausedRef.current){if(pauseStartedRef.current!==null)startAt.current+=performance.now()-pauseStartedRef.current;pauseStartedRef.current=null;pausedRef.current=false;setSessionPaused(false);}};
- const closeTherapist=()=>{setTherapistOpen(false);resumeSession();if(choice!==null&&!responseLockedRef.current){if(correctionsRemainingRef.current>0){setChoice(null);startAt.current=performance.now();}else{prepare(currentImages);}}};
+ const closeTherapist=()=>{setTherapistOpen(false);resumeSession();if(!waitingNext&&choice!==null&&!responseLockedRef.current){if(correctionsRemainingRef.current>0){setChoice(null);startAt.current=performance.now();}else{prepare(currentImages);}}};
  const confirmEndSession=()=>{pauseSession();if(window.confirm('End this session and save the recorded trials?')){setTherapistOpen(false);endSession();}else if(!therapistOpen)resumeSession();};
  const undoResponse=()=>{
    if(!lastInitialRef.current){alert('No initial response is available to undo.');return;}
@@ -322,19 +338,19 @@ function App(){
    responseLockedRef.current=false;
    setAudioBusy(false);
    setTrials(prev=>prev.slice(0,-1));trialCountRef.current=Math.max(0,trialCountRef.current-1);
-   setArray(snapshot.array);setChoice(null);
+   trialTargetRef.current=snapshot.target;setTrialTarget(snapshot.target);correctIdRef.current=snapshot.correctId;setArray(snapshot.array);setChoice(null);setWaitingNext(false);setSelectingTarget(false);
    startAt.current=performance.now();pauseStartedRef.current=performance.now();
    lastInitialRef.current=null;
  };
  const recordNoResponse=()=>{
-   if(!activeRunRef.current||!pausedRef.current||choice!==null||responseLockedRef.current){alert('Wait until the current response finishes before recording No Response.');return;}
-   lastInitialRef.current={array:[...array],startedAt:startAt.current,number:trialCountRef.current+1};
+   if(!activeRunRef.current||!pausedRef.current||waitingNext||selectingTarget||correctionsRemainingRef.current>0||choice!==null||responseLockedRef.current){alert('Wait until the current response finishes before recording No Response.');return;}
+   lastInitialRef.current={array:[...array],startedAt:startAt.current,number:trialCountRef.current+1,target:trialTargetRef.current,correctId:correctIdRef.current};
    const latency=Math.max(0,Math.round((pauseStartedRef.current??performance.now())-startAt.current));
    trialCountRef.current++;
-   setTrials(prev=>[...prev,{number:trialCountRef.current,time:new Date().toISOString(),target,selected:'No response',correct:false,prompt,latencyMs:latency,audioPlayed:false,voided:false}]);
-   correctionsRemainingRef.current=0;
+   setTrials(prev=>[...prev,{number:trialCountRef.current,time:new Date().toISOString(),target:trialTargetRef.current,selected:'No response',correct:false,prompt,latencyMs:latency,audioPlayed:false,voided:false}]);
+   correctionsRemainingRef.current=errorCorrectionCount;
    advanceEpochRef.current++;
-   prepare(currentImages);
+   setWaitingNext(true);
    pauseStartedRef.current=performance.now();
  };
 
@@ -348,7 +364,7 @@ function App(){
 
 
 
- useEffect(()=>{let alive=true;mediaAll().then(entries=>{if(!alive)return;const images:Stimulus[]=[];const sounds:{id:string;name:string;url:string}[]=[];for(const e of entries){const url=URL.createObjectURL(e.blob);fileUrls.current.push(url);if(e.kind==='image')images.push({id:e.id,name:e.name,url,category:e.category||inferCategory(e.name, categories, 'cat')});else sounds.push({id:e.id,name:e.name,url});}setStimuli(images);setAudioLibrary(sounds);setCategories(prev=>Array.from(new Set([...prev,...images.map(i=>i.category)])));setTarget(t=>images.some(i=>i.category===t)?t:images[0]?.category||'');setReady(true);setStatus('Media stored locally on this device');}).catch(()=>{setReady(true);setStatus('Unable to open local storage. Do not record data.');});return()=>{alive=false;fileUrls.current.forEach(URL.revokeObjectURL);};},[]);
+ useEffect(()=>{let alive=true;mediaAll().then(entries=>{if(!alive)return;const images:Stimulus[]=[];const sounds:{id:string;name:string;url:string}[]=[];for(const e of entries){const url=URL.createObjectURL(e.blob);fileUrls.current.push(url);if(e.kind==='image')images.push({id:e.id,name:e.name,url,category:memberships(e)[0]??'',categories:memberships(e),attributes:e.attributes});else sounds.push({id:e.id,name:e.name,url});}setStimuli(images);setAudioLibrary(sounds);setCategories(prev=>Array.from(new Set([...prev,...images.flatMap(memberships)])));setTarget(t=>images.some(i=>hasCategory(i,t))?t:images[0]?.category||'');setReady(true);setStatus('Media stored locally on this device');}).catch(()=>{setReady(true);setStatus('Unable to open local storage. Do not record data.');});return()=>{alive=false;fileUrls.current.forEach(URL.revokeObjectURL);};},[]);
 
 
 
@@ -371,7 +387,7 @@ function App(){
     const entries=await mediaAll();
     const media:BackupMedia[]=[];
     for(const entry of entries){
-      media.push({id:entry.id,name:entry.name,kind:entry.kind,category:entry.category,mime:entry.blob.type,data:await blobAsDataUrl(entry.blob)});
+      media.push({id:entry.id,name:entry.name,kind:entry.kind,category:entry.category,categories:entry.categories,attributes:entry.attributes,mime:entry.blob.type,data:await blobAsDataUrl(entry.blob)});
     }
     const backup:DttBackup={format:'dtt-workspace-backup',version:2,students,createdAt:new Date().toISOString(),programs:savedPrograms,sessions:sessionHistory,categories,media};
     const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});
@@ -397,7 +413,7 @@ function App(){
        !raw.media.every(m=>m&&typeof m.id==='string'&&typeof m.name==='string'&&
          (m.kind==='image'||m.kind==='audio')&&typeof m.data==='string'))throw new Error('Invalid backup contents');
     if(raw.version===2&&(!Array.isArray(raw.students)||!raw.students.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')))throw new Error('Invalid student profiles');
-    const entries:MediaEntry[]=raw.media.map(m=>({id:m.id,name:m.name,kind:m.kind,category:m.category,blob:dataUrlAsBlob(m.data)}));
+    const entries:MediaEntry[]=raw.media.map(m=>({id:m.id,name:m.name,kind:m.kind,category:m.category,categories:m.categories,attributes:m.attributes,blob:dataUrlAsBlob(m.data)}));
     const confirmed=window.confirm(`Restore backup from ${raw.createdAt||'unknown date'}?\n\nThis REPLACES all current programs, session history, image categories, images and audio on this device.\n\nExport your current workspace first if you want to keep it.`);
     if(!confirmed){setStatus('Restore cancelled; existing data unchanged.');return;}
     // Media is replaced in one IndexedDB transaction. Local settings are written only after it succeeds.
@@ -415,8 +431,8 @@ function App(){
  const selectStudent=(id:string)=>{
    if(page==='run'){alert('End the current session before switching students.');return;}
    setStudentId(id);setActiveProgramId(null);setSelectedProgramId('');setGraphProgramId('');
-   setHistorySessionId(null);setHistoryProgramFilter('all');setIncludedImageIds(null);
-   setProgram('New skill program');setPage('setup');
+   setHistorySessionId(null);setHistoryProgramFilter('all');
+   setProgram('');setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:''}]);setConfiguration('single');setTagGroups([{name:'Group 1',tags:[]}]);setTarget('');setTargetMode('fixed');setPage('setup');
  };
  const addStudent=()=>{
    const name=studentName.trim();if(!name)return;
@@ -441,7 +457,7 @@ function App(){
    setSessionHistory(prev=>prev.filter(x=>x.studentId!==st.id));
    setStudents(prev=>prev.filter(x=>x.id!==st.id));
    if(editingStudentId===st.id){setEditingStudentId(null);setEditingStudentName('');}
-   if(studentId===st.id){setStudentId('');setActiveProgramId(null);setSelectedProgramId('');setGraphProgramId('');setHistorySessionId(null);setHistoryProgramFilter('all');setIncludedImageIds(null);setTemplateProgramId('');setProgram('New skill program');}
+   if(studentId===st.id){setStudentId('');setActiveProgramId(null);setSelectedProgramId('');setGraphProgramId('');setHistorySessionId(null);setHistoryProgramFilter('all');setTemplateProgramId('');setProgram('');}
    else if(templateProgramId&&savedPrograms.some(p=>p.id===templateProgramId&&p.studentId===st.id))setTemplateProgramId('');
  };
  const assignTemplate=()=>{
@@ -454,34 +470,28 @@ function App(){
    // Load the newly assigned copy immediately; React state has not updated yet.
    setActiveProgramId(id);setSelectedProgramId(id);setProgram(copy.name);
    setTarget(categories.includes(copy.target)?copy.target:(stimuli.find(s=>s.id===copy.target)?.category||copy.target));
-   setArraySize(copy.arraySize);setPromptLevels([...copy.promptLevels]);setPrompt(copy.prompt);
+   loadRules(copy);setArraySize(copy.arraySize);setPromptLevels([...copy.promptLevels]);setPrompt(copy.prompt);
    setErrorCorrectionCount(copy.errorCorrectionCount??0);setErrorCorrectionPrompt(copy.errorCorrectionPrompt??'Model');setTherapistMode(copy.therapistMode??true);
    setReinforcePrompted(copy.reinforcePrompted);chooseAudio(copy.audioId);
-   setIncludedImageIds(Array.isArray(copy.imageIds)?copy.imageIds.filter(x=>stimuli.some(s=>s.id===x)):null);
    setTemplateProgramId('');setStatus('Program copied and loaded for this student. Session data will remain separate.');
  };
  const chooseAudio=(id:string|null,library=audioLibrary)=>{setAudioId(id);const item=library.find(x=>x.id===id);setAudioName(item?.name||'No clip selected');audioRef.current=item?new Audio(item.url):null;if(audioRef.current)audioRef.current.preload='auto';};
 
 
 
- const currentImages = stimuli.filter(s => includedImageIds === null || includedImageIds.includes(s.id));
- const imageIncluded=(id:string)=>includedImageIds===null||includedImageIds.includes(id);
+ const currentImages = stimuli;
+
+ const activeRules=attributeMode?(targetMode==='fixed'?attributeRules.slice(0,1):attributeRules):[{}];
+ const ruleClass=(rule:TargetRule)=>rule[CLASS_KEY]??target;
+ const pools=(list:Stimulus[],rule:TargetRule)=>{const cls=ruleClass(rule),tags=requiredTags(rule),ffc=rule[FFC_KEY];const match=(s:Stimulus)=>tags.length?tags.every(t=>tagsOf(s).includes(t)):!!ffc&&hasCategory(s,ffc);return attributeMode?{goals:list.filter(s=>hasCategory(s,cls)&&match(s)),others:list.filter(s=>hasCategory(s,cls)&&!match(s))}:{goals:list.filter(s=>hasCategory(s,target)),others:list.filter(s=>!hasCategory(s,target))};};
+ const configureTargets=(cls:string,mode:'single'|'combined',groups:{name:string;tags:string[]}[])=>{setTarget(cls);setConfiguration(mode);setTagGroups(groups);const found=new Map<string,TargetRule>();if(cls&&groups.length&&groups.every(g=>g.tags.length)){for(const image of stimuli.filter(x=>hasCategory(x,cls))){let combos:string[][]=[[]];for(const g of groups)combos=combos.flatMap(c=>g.tags.filter(t=>tagsOf(image).includes(t)&&!c.includes(t)).map(t=>[...c,t]));for(const c of combos){const k=JSON.stringify([...c].sort());found.set(k,{[CLASS_KEY]:cls,[RULE_TAGS]:k});}}}const rs=[...found.values()];const metadata={__configuration:mode,__groups:JSON.stringify(groups)};setAttributeRules(rs.length?rs.map((r,i)=>i===0?{...r,...metadata}:r):[{[CLASS_KEY]:cls,...metadata}]);if(rs.length>1&&targetMode==='fixed')setTargetMode('manual');};
  const libraryFiltered=stimuli.filter(s=>
-   (libraryCategory==='all'||s.category===libraryCategory) &&
-   (libraryScope==='all'||(libraryScope==='included'?imageIncluded(s.id):!imageIncluded(s.id))) &&
-   s.name.toLocaleLowerCase().includes(librarySearch.trim().toLocaleLowerCase())
+   (libraryCategory==='all'||(libraryCategory==='__uncategorized__'?!memberships(s).length:hasCategory(s,libraryCategory))) &&
+   (!tagFilter||tagsOf(s).includes(tagFilter)) && s.name.toLocaleLowerCase().includes(librarySearch.trim().toLocaleLowerCase())
  ).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
  const libraryPages=Math.max(1,Math.ceil(libraryFiltered.length/libraryPageSize));
  const visibleLibrary=libraryFiltered.slice((Math.min(libraryPage,libraryPages)-1)*libraryPageSize,Math.min(libraryPage,libraryPages)*libraryPageSize);
  const selectedVisible=visibleLibrary.filter(s=>librarySelected.includes(s.id));
- const bulkProgram=(ids:string[],include:boolean)=>{
-   const idsSet=new Set(ids);
-   setIncludedImageIds(prev=>{
-     const old=prev===null?stimuli.map(s=>s.id):prev;
-     return include?Array.from(new Set([...old,...ids])):old.filter(id=>!idsSet.has(id));
-   });
-   setStatus(`${ids.length} image(s) ${include?'added to':'removed from'} current program. Click Save Skill Program to keep changes.`);
- };
  const renameImage=async(s:Stimulus,name:string)=>{
    const clean=name.trim();
    if(!clean||clean===s.name)return;
@@ -493,7 +503,7 @@ function App(){
      });
      db.close();
      if(!entry)throw new Error('Image not found');
-     await mediaPut({...entry,name:clean});
+     await mediaPut({...entry,name:clean,attributes:s.attributes});
      setStimuli(prev=>prev.map(x=>x.id===s.id?{...x,name:clean}:x));
      setStatus('Image name saved locally');
    }catch(e){console.error(e);setStatus('Could not save image name');}
@@ -502,9 +512,9 @@ function App(){
 
  const makeProgram = (id:string):SavedProgram => ({
 
-   studentId,id,name:program.trim(),target,arraySize,promptLevels:[...promptLevels],prompt,
+   studentId,id,name:program.trim(),target,attributeRules:attributeMode?attributeRules:undefined,targetMode:attributeMode?targetMode:undefined,arraySize,promptLevels:[...promptLevels],prompt,
 
-   reinforcePrompted,audioId,imageIds:currentImages.map(s=>s.id),
+   reinforcePrompted,audioId,
    errorCorrectionCount,errorCorrectionPrompt,therapistMode,
     masteryPercent:savedPrograms.find(p=>p.id===id)?.masteryPercent ?? 80,
     masterySessions:savedPrograms.find(p=>p.id===id)?.masterySessions ?? 3,
@@ -515,21 +525,20 @@ function App(){
 
  // The check mark is derived from the actual saved configuration, not a timer.
 
- // Any unsaved change to program settings or included images removes it immediately.
+ // Unsaved program settings remove the check mark.
 
  const savedActiveProgram = savedPrograms.find(p=>p.id===activeProgramId);
 
  const currentConfig = activeProgramId ? makeProgram(activeProgramId) : null;
 
- const sameImageIds = (a:string[],b:string[]) =>
-
-   a.length===b.length && [...a].sort().every((id,i)=>id===[...b].sort()[i]);
 
  const isProgramSaved = !!(savedActiveProgram && currentConfig &&
 
    savedActiveProgram.name===currentConfig.name &&
 
    savedActiveProgram.target===currentConfig.target &&
+   JSON.stringify(savedActiveProgram.attributeRules)===JSON.stringify(currentConfig.attributeRules) &&
+   (savedActiveProgram.targetMode??'fixed')===(currentConfig.targetMode??'fixed') &&
 
    savedActiveProgram.arraySize===currentConfig.arraySize &&
 
@@ -542,9 +551,7 @@ function App(){
    savedActiveProgram.audioId===currentConfig.audioId &&
    (savedActiveProgram.errorCorrectionCount??0)===errorCorrectionCount &&
    (savedActiveProgram.errorCorrectionPrompt??'Model')===errorCorrectionPrompt &&
-   (savedActiveProgram.therapistMode??true)===therapistMode &&
-
-   sameImageIds(savedActiveProgram.imageIds ?? stimuli.map(s=>s.id),currentConfig.imageIds ?? []));
+   (savedActiveProgram.therapistMode??true)===therapistMode);
 
  const duplicateProgramName = (excludeId:string|null) => savedPrograms.some(p =>
 
@@ -560,12 +567,22 @@ function App(){
 
    // Saving settings must work even when images are missing or temporarily excluded.
 
-   // Start session separately validates that enough target/distractor images exist.
+   // Start session separately validates that a target image exists.
 
    return true;
 
  };
 
+ const openNewProgram=()=>{
+   const name=window.prompt('Enter the new program name:')?.trim();
+   if(!name)return;
+   if(savedPrograms.some(p=>p.studentId===studentId&&normalize(p.name)===normalize(name))){alert('A program with this name already exists.');return;}
+   if(program.trim()&&!isProgramSaved&&!window.confirm('Discard the current unsaved program settings?'))return;
+   setActiveProgramId(null);setSelectedProgramId('');setProgram(name);setTarget('');setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:''}]);setConfiguration('single');setTagGroups([{name:'Group 1',tags:[]}]);setTargetMode('fixed');
+   setArraySize(3);setPromptLevels(['Independent','Gestural','Partial physical','Full physical']);setPrompt('Independent');
+   setErrorCorrectionCount(0);setErrorCorrectionPrompt('Model');setTherapistMode(true);setReinforcePrompted(true);chooseAudio(null);
+   setStatus('New program');setPage('create');
+ };
  const saveProgram=()=>{
 
    if(!canSave())return;
@@ -628,48 +645,42 @@ function App(){
 
  };
 
- const loadProgram=(id:string)=>{
+ const loadProgram=(id:string, allowOtherStudent=false)=>{
 
-   const p=savedPrograms.find(x=>x.id===id&&x.studentId===studentId);if(!p)return;
+   const p=savedPrograms.find(x=>x.id===id&&(allowOtherStudent||x.studentId===studentId));if(!p)return;
 
+   if(allowOtherStudent&&p.studentId!==studentId){if(!p.studentId||!students.some(st=>st.id===p.studentId)){alert("Copy an unassigned program to a student before editing it.");return;}selectStudent(p.studentId);setPage("create");}
    setActiveProgramId(id);setSelectedProgramId(id);setProgram(p.name);
 
    setTarget(categories.includes(p.target)?p.target:(stimuli.find(s=>s.id===p.target)?.category||p.target));
 
-   setArraySize(p.arraySize);setPromptLevels(p.promptLevels);setPrompt(p.prompt);
+   loadRules(p);setArraySize(p.arraySize);setPromptLevels(p.promptLevels);setPrompt(p.prompt);
    setErrorCorrectionCount(p.errorCorrectionCount??0);setErrorCorrectionPrompt(p.errorCorrectionPrompt??'Model');setTherapistMode(p.therapistMode??true);
 
    setReinforcePrompted(p.reinforcePrompted);chooseAudio(p.audioId);
 
-   // Existing programs created before this update included the entire library.
 
-   setIncludedImageIds(Array.isArray(p.imageIds)?p.imageIds.filter(x=>stimuli.some(s=>s.id===x)):null);
+
 
    setStatus('Program loaded');
 
  };
 
- const deleteProgram=(id:string)=>{
+ const deleteProgram=(id:string, allowOtherStudent=false)=>{
 
-   const p=savedPrograms.find(x=>x.id===id&&x.studentId===studentId);if(!p)return;
+   const p=savedPrograms.find(x=>x.id===id&&(allowOtherStudent||x.studentId===studentId));if(!p)return;
 
    if(!window.confirm(`Delete saved program "${p.name}"? Images and session history will be kept.`))return;
 
    setSavedPrograms(prev=>prev.filter(x=>x.id!==id));
 
-   if(activeProgramId===id)setActiveProgramId(null);
-
-   setSelectedProgramId('');setStatus('Program deleted; shared images were kept');
-
- };
-
- const removeFromProgram=(id:string)=>{
-
-   setIncludedImageIds(prev=>(prev===null?stimuli.map(s=>s.id):prev).filter(x=>x!==id));
-
-   setStatus('Image removed from current program. Click Save Skill Program to keep this change.');
+   if(activeProgramId===id){setActiveProgramId(null);setProgram('');setTarget('');setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:''}]);setConfiguration('single');setTagGroups([{name:'Group 1',tags:[]}]);setTargetMode('fixed');}
+   if(selectedProgramId===id)setSelectedProgramId('');
+   if(templateProgramId===id)setTemplateProgramId('');
+   setStatus('Program deleted; shared images were kept');
 
  };
+
 
  const removeFromLibrary=async(s:Stimulus)=>{
 
@@ -685,7 +696,6 @@ function App(){
 
      setStimuli(prev=>prev.filter(x=>x.id!==s.id));
 
-     setIncludedImageIds(prev=>prev===null?null:prev.filter(id=>id!==s.id));
 
      setSavedPrograms(prev=>prev.map(p=>({
 
@@ -694,14 +704,6 @@ function App(){
        ...(Array.isArray(p.imageIds)?{imageIds:p.imageIds.filter(id=>id!==s.id)}:{})
 
      })));
-
-     if(!stimuli.some(x=>x.id!==s.id&&x.category===target)){
-
-       const nextTarget=stimuli.find(x=>x.id!==s.id)?.category;
-
-       if(nextTarget)setTarget(nextTarget);
-
-     }
 
      URL.revokeObjectURL(s.url);
 
@@ -719,13 +721,6 @@ function App(){
 
  };
 
- const addToProgram=(id:string)=>{
-
-   setIncludedImageIds(prev=>Array.from(new Set([...(prev===null?stimuli.map(s=>s.id):prev),id])));
-
-   setStatus('Image added to current program. Save the program to keep this change.');
-
- };
 
 
 
@@ -751,38 +746,12 @@ function App(){
   const updateMastery=(id:string,field:'masteryPercent'|'masterySessions'|'masteryDays',value:number|null)=>{
     setSavedPrograms(prev=>prev.map(p=>p.id===id?{...p,[field]:value}:p));
   };
-  // Compare phase dates regardless of whether the annotation was added by
-  // calendar date or by selecting a session.
-  const phaseAnnotationDay=(a:PhaseAnnotation):string|null=>{
-    if(a.date)return a.date;
-    const session=graphSessions.find(s=>s.id===a.sessionId);
-    if(!session)return null;
-    const d=new Date(session.date);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  };
   const addPhaseAnnotation=()=>{
-    if(!graphProgramId||!phaseLabel.trim())return;
-    if(phasePlacement==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(phaseDate))return;
-    if(phasePlacement==='session'&&!phaseSessionId)return;
-    const selectedDay=phasePlacement==='date'?phaseDate:phaseAnnotationDay({id:'',sessionId:phaseSessionId,label:''});
-    if(selectedDay&&(graphProgram?.phaseAnnotations||[]).some(a=>phaseAnnotationDay(a)===selectedDay)){
-      alert('A phase change already exists for this date. Please choose another date or edit the existing phase change.');
-      return;
-    }
-    const label=phaseLabel.trim().slice(0,60);
-    const annotation:PhaseAnnotation=phasePlacement==='date'
-      ?{id:uid(),date:phaseDate,label}
-      :{id:uid(),sessionId:phaseSessionId,label};
+    if(!graphProgramId||!phaseLabel.trim()||!phaseSessionId)return;
+    if((graphProgram?.phaseAnnotations||[]).some(a=>a.sessionId===phaseSessionId)){alert('A phase change already exists for this session.');return;}
+    const annotation:PhaseAnnotation={id:uid(),sessionId:phaseSessionId,label:phaseLabel.trim().slice(0,60)};
     setSavedPrograms(prev=>prev.map(p=>p.id===graphProgramId?{...p,phaseAnnotations:[...(p.phaseAnnotations||[]),annotation]}:p));
     setPhaseLabel('Intervention');
-  };
-  const changePhaseDate=(id:string,date:string)=>{
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
-    if((graphProgram?.phaseAnnotations||[]).some(a=>a.id!==id&&phaseAnnotationDay(a)===date)){
-      alert('A phase change already exists for this date. Please choose another date.');
-      return;
-    }
-    setSavedPrograms(prev=>prev.map(p=>p.id===graphProgramId?{...p,phaseAnnotations:(p.phaseAnnotations||[]).map(a=>a.id===id?{id:a.id,label:a.label,date}:a)}:p));
   };
   const renamePhaseAnnotation=(id:string)=>{
     const label=editingPhaseLabel.trim().slice(0,60);
@@ -838,86 +807,31 @@ function App(){
     (requiredDays===null || masteryDayStreak>=requiredDays) &&
     (requiredSessions!==null || requiredDays!==null || graphSessions[graphSessions.length-1].percent!>=criterion);
   const graphHeight=390,graphLeft=82,graphRight=32,graphTop=62,graphBottom=72;
-  // Date view plots the earliest valid session on each local calendar day.
-  // Mastery calculations and stored session history still use ALL sessions.
-  const firstSessionByDay=new Map<string,(typeof graphSessions)[number]>();
-  for(const session of graphSessions){
-    const date=new Date(session.date);
-    const day=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-    if(!firstSessionByDay.has(day))firstSessionByDay.set(day,session);
-  }
-  // Calendar date range is inclusive; blank endpoints mean no restriction.
-  // Filtering affects the chart only, not saved sessions or mastery statistics.
-  const invalidGraphDateRange=Boolean(graphStartDate&&graphEndDate&&graphStartDate>graphEndDate);
-  const allDatePoints=[...firstSessionByDay.entries()];
-  const plottedSessions=graphXAxis==='date'
-    ? (invalidGraphDateRange?[]:allDatePoints.filter(([day])=>(!graphStartDate||day>=graphStartDate)&&(!graphEndDate||day<=graphEndDate)).map(([,session])=>session))
-    : graphSessions;
-  // Calendar mode uses one evenly spaced slot per actual calendar day, including
-  // dates with no session. Date strings are advanced in UTC to avoid DST gaps.
-  const calendarDay=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const dateDays=graphXAxis==='date' && !invalidGraphDateRange ? (()=>{
-    const first=graphStartDate || allDatePoints[0]?.[0] || graphEndDate;
-    const last=graphEndDate || allDatePoints[allDatePoints.length-1]?.[0] || graphStartDate;
-    if(!first||!last||first>last)return [] as string[];
-    const days:string[]=[];
-    let t=Date.parse(first+'T00:00:00Z');
-    const end=Date.parse(last+'T00:00:00Z');
-    // Guard against accidentally rendering decades of tiny labels.
-    while(t<=end&&days.length<3660){days.push(new Date(t).toISOString().slice(0,10));t+=86400000;}
-    return days;
-  })():[];
-  const graphWidth=graphXAxis==='date'?Math.max(420, 130+dateDays.length*40):800;
-  const dateDayIndex=new Map(dateDays.map((day,i)=>[day,i]));
-  const axisCount=graphXAxis==='date'?dateDays.length:plottedSessions.length;
-  const gx=(i:number)=>graphLeft+24+(axisCount===1
-    ? (graphWidth-graphLeft-graphRight-48)/2
-    : i*(graphWidth-graphLeft-graphRight-48)/Math.max(1,axisCount-1));
-  const pointX=(s:(typeof graphSessions)[number],i:number)=>graphXAxis==='date'?gx(dateDayIndex.get(calendarDay(new Date(s.date)))??i):gx(i);
+  const firstSession=Math.max(1,Math.floor(Number(graphStartSession)||1));
+  const lastSession=Math.floor(Number(graphEndSession)||graphSessions.length);
+  const plottedSessions=graphSessions.slice(firstSession-1,Math.max(firstSession-1,lastSession));
+  const plottedIds=new Set(plottedSessions.map(s=>s.id));
+  const targetCounts=new Map<string,{correct:number;total:number}>();
+  const targetKey=(label:string)=>{const parts=label.split(' / ');return JSON.stringify([parts[0],...parts.slice(1).sort()]);};
+  const targetLabels=new Map<string,string>();
+  const registerTarget=(label:string)=>{const key=targetKey(label);if(!targetLabels.has(key))targetLabels.set(key,label);if(!targetCounts.has(key))targetCounts.set(key,{correct:0,total:0});return key;};
+  if(graphProgram){for(const rule of graphProgram.attributeRules||[])registerTarget(ruleLabel(rule));if(!graphProgram.attributeRules?.length&&graphProgram.target)registerTarget(graphProgram.target);}
+  for(const session of studentSessions(sessionHistory)){if(!plottedIds.has(session.id))continue;for(const trial of session.trials){if(trial.voided)continue;const key=registerTarget(trial.target||'Unspecified target');const count=targetCounts.get(key)!;count.total++;if(trial.correct)count.correct++;}}
+  const graphWidth=800,axisCount=plottedSessions.length;
+  const gx=(i:number)=>graphLeft+24+(axisCount===1?(graphWidth-graphLeft-graphRight-48)/2:i*(graphWidth-graphLeft-graphRight-48)/Math.max(1,axisCount-1));
+  const pointX=(_s:(typeof graphSessions)[number],i:number)=>gx(i);
   const gy=(pct:number)=>graphTop+(100-pct)*(graphHeight-graphTop-graphBottom)/100;
-  // Session-number mode uses boundaries between observations. Calendar mode
-  // instead places each phase line on the exact selected calendar date.
-  const localDay=(iso:string)=>{
-    const d=new Date(iso);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  };
-  // Date mode only displays phase lines within the visible calendar range;
-  // session-number mode retains between-session placement.
-  const plotStart=graphLeft;
-  const plotEnd=graphWidth-graphRight;
+  const localDay=(iso:string)=>{const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  const phaseSessionIndex=(a:PhaseAnnotation)=>{if(a.sessionId)return graphSessions.findIndex(s=>s.id===a.sessionId);if(a.date){const i=graphSessions.findIndex(s=>localDay(s.date)>=a.date!);return i<0?graphSessions.length:i;}return -1;};
   const phaseLines=(graphProgram?.phaseAnnotations||[]).flatMap(a=>{
-    const original=a.sessionId?graphSessions.find(s=>s.id===a.sessionId):undefined;
-    const phaseDate=a.date||(original?localDay(original.date):'');
-    if(!phaseDate)return [];
-    // A phase starts at the beginning of its selected date. The boundary is
-    // between the preceding calendar day and that day, not through a point.
-    let index=plottedSessions.findIndex(s=>localDay(s.date)>=phaseDate);
-    if(index<0)index=plottedSessions.length;
-    let x:number;
-    if(graphXAxis==='date'&&dateDays.length){
-      // In calendar mode, a phase line belongs to its exact calendar date,
-      // even if there is no observation on that day. Never move it between days.
-      const dayIndex=dateDayIndex.get(phaseDate);
-      if(dayIndex===undefined)return []; // Outside the selected visible date range.
-      x=gx(dayIndex);
-    }else if(plottedSessions.length){
-      x=index===0?(plotStart+pointX(plottedSessions[0],0))/2
-        :index>=plottedSessions.length?(pointX(plottedSessions[plottedSessions.length-1],plottedSessions.length-1)+plotEnd)/2
-        :(pointX(plottedSessions[index-1],index-1)+pointX(plottedSessions[index],index))/2;
-    }else return [];
-    return [{...a,index,x,dateForLabel:`${phaseDate}T12:00:00`}];
+    const absolute=phaseSessionIndex(a),index=absolute-firstSession+1;
+    if(absolute<0||index<0||index>axisCount||!axisCount)return [];
+    const x=index===0?(graphLeft+gx(0))/2:index===axisCount?(gx(axisCount-1)+graphWidth-graphRight)/2:(gx(index-1)+gx(index))/2;
+    return [{...a,index,x,sessionNumber:absolute+1}];
   }).sort((a,b)=>a.x-b.x);
   const phaseBoundaryIndices=new Set(phaseLines.map(a=>a.index));
-  // Missing calendar days must not be interpreted as observations; do not
-  // connect a data line across them.
   const graphSegments:string[][]=[];
-  plottedSessions.forEach((s,i)=>{
-    const previous=plottedSessions[i-1];
-    const separatedByEmptyDay=graphXAxis==='date'&&i>0&&
-      (dateDayIndex.get(localDay(s.date))??0)-(dateDayIndex.get(localDay(previous.date))??0)>1;
-    if(i===0||phaseBoundaryIndices.has(i)||separatedByEmptyDay)graphSegments.push([]);
-    graphSegments[graphSegments.length-1].push(`${pointX(s,i)},${gy(s.percent!)}`);
-  });
+  plottedSessions.forEach((s,i)=>{if(i===0||phaseBoundaryIndices.has(i))graphSegments.push([]);graphSegments[graphSegments.length-1].push(`${pointX(s,i)},${gy(s.percent!)}`);});
   // Labels sit above their corresponding phases rather than at the dividing line.
   const phaseLabels=phaseLines.map((phase,i)=>{
     const next=phaseLines.find((candidate,j)=>j>i&&candidate.x>phase.x);
@@ -934,99 +848,51 @@ function App(){
 
 
 
- const prepare=(list=stimuli,t=target,n=arraySize)=>{
-
-
-
-   const goal=mix(list.filter(s=>s.category===t))[0];
-
-
-
-   if(!goal)return;
-
-
-
-   const otherCategories=Array.from(new Set(list.map(s=>s.category))).filter(c=>c!==t);
-
-
-
-   const distractors:Stimulus[]=[];
-
-
-
-   // First use a different category for each available distractor slot.
-
-
-
-   for(const c of mix(otherCategories)){
-
-
-
-     if(distractors.length>=n-1)break;
-
-
-
-     const exemplar=mix(list.filter(s=>s.category===c))[0];
-
-
-
-     if(exemplar)distractors.push(exemplar);
-
-   }
-
-
-
-   const remaining=mix(list.filter(s=>s.category!==t&&!distractors.some(d=>d.id===s.id)));
-
-
-
-   distractors.push(...remaining.slice(0,Math.max(0,n-1-distractors.length)));
-
-
-
-   if(distractors.length<n-1){alert('Not enough distractor images from other categories for this array size.');return;}
-
-
-
-   setArray(mix([goal,...distractors]));setChoice(null);setAudioBusy(false);setAudioError('');startAt.current=performance.now();
-
-
-
+ const prepare=(list=currentImages,manualChoice?:number)=>{
+   if(attributeMode&&targetMode==='manual'&&manualChoice===undefined){setSelectingTarget(true);setManualIndex('');setWaitingNext(false);setArray([]);setChoice(null);return;}
+   setSelectingTarget(false);
+   const rule=activeRules[manualChoice!==undefined?manualChoice:targetMode==='random'?Math.floor(Math.random()*activeRules.length):targetMode==='sequential'?trialCountRef.current%activeRules.length:0];
+   if(!rule)return;
+   const {goals,others}=pools(list,rule);const goal=mix(goals)[0];
+   if(!goal||others.length<arraySize-1)return;
+   correctIdRef.current=goal.id;trialTargetRef.current=attributeMode?ruleLabel(rule):target;setTrialTarget(trialTargetRef.current);
+   setArray(mix([goal,...mix(others).slice(0,arraySize-1)]));setWaitingNext(false);setChoice(null);setAudioBusy(false);setAudioError('');startAt.current=performance.now();
  };
 
-
-
- const changeCategory=async(s:Stimulus,category:Category)=>{
-
-
-
-   try{const db=await mediaDb();const entry=await new Promise<MediaEntry>((resolve,reject)=>{const tx=db.transaction('media','readonly');const req=tx.objectStore('media').get(s.id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();if(entry)await mediaPut({...entry,category});setStimuli(prev=>prev.map(x=>x.id===s.id?{...x,category}:x));}
-
-
-
-   catch{setStatus('Could not save category change');}
-
-
-
+ const changeTags=async(ids:string[],tag:string,remove=false,replacement?:string)=>{
+   tag=tag.trim();if(!tag||!ready||categoryBusy||!ids.length)return;
+   const canonical=allTags.find(t=>t.toLowerCase()===tag.toLowerCase())??tag;setCategoryBusy(true);
+   const transform=(ts:string[])=>Array.from(new Set(replacement!==undefined?ts.map(t=>t===canonical?replacement:t).filter(Boolean):remove?ts.filter(t=>t!==canonical):[...ts,canonical]));
+   try{const db=await mediaDb();const selected=new Set(ids);await new Promise<void>((resolve,reject)=>{const tx=db.transaction('media','readwrite');const req=tx.objectStore('media').openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const e=cursor.value as MediaEntry;if(e.kind==='image'&&selected.has(e.id))cursor.update({...e,attributes:{...e.attributes,[TAG_KEY]:transform(tagsOf(e))}});cursor.continue();};tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};});
+   setStimuli(prev=>prev.map(x=>selected.has(x.id)?{...x,attributes:{...x.attributes,[TAG_KEY]:transform(tagsOf(x))}}:x));
+   if(replacement!==undefined){const rules=(rs:TargetRule[])=>rs.map(r=>({...r,[RULE_TAGS]:JSON.stringify(requiredTags(r).map(t=>t===canonical?replacement:t))}));setSavedPrograms(prev=>prev.map(p=>({...p,attributeRules:p.attributeRules?rules(p.attributeRules):undefined})));setAttributeRules(rules);setTagFilter('');setBulkTag('');}setStatus('Tags updated.');
+   }catch{setStatus('Could not update tags.');}finally{setCategoryBusy(false);}
  };
-
-
-
+ const changeMemberships=async(ids:string[],category:string,remove=false)=>{
+   if(!ready||categoryBusy||!categories.includes(category))return;
+   setCategoryBusy(true);
+   try{const db=await mediaDb();const selected=new Set(ids);const changes=new Map<string,string[]>();
+   await new Promise<void>((resolve,reject)=>{const tx=db.transaction('media','readwrite');const req=tx.objectStore('media').openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const e=cursor.value as MediaEntry;if(e.kind==='image'&&selected.has(e.id)){const next=remove?memberships(e).filter(c=>c!==category):Array.from(new Set([...memberships(e),category]));changes.set(e.id,next);cursor.update({...e,category:next[0]??'',categories:next});}cursor.continue();};tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};});
+   setStimuli(prev=>prev.map(x=>changes.has(x.id)?{...x,category:changes.get(x.id)![0]??'',categories:changes.get(x.id)!}:x));setStatus('Category memberships updated.');
+   }catch{setStatus('Could not update category memberships.');}finally{setCategoryBusy(false);}
+ };
+ const editCategory=async(remove:boolean)=>{
+   const old=manageCategory,name=categoryLabel.trim();if(!ready||categoryBusy||!categories.includes(old))return;
+   if(!remove&&(!name||name===old||name.toLowerCase()==='all'||categories.some(c=>c!==old&&c.toLowerCase()===name.toLowerCase())))return;
+   if(!window.confirm(remove?`Delete category "${old}"? Images and other memberships will be kept. Affected program targets must be reselected.`:`Rename "${old}" to "${name}"?`))return;
+   setCategoryBusy(true);const transform=(cs:string[])=>remove?cs.filter(c=>c!==old):cs.map(c=>c===old?name:c);
+   const replace=(c:string)=>c===old?(remove?'':name):c;
+   const rules=(rs:TargetRule[])=>rs.map(r=>({...r,[CLASS_KEY]:replace(r[CLASS_KEY]??''),[FFC_KEY]:replace(r[FFC_KEY]??'')}));
+   try{const db=await mediaDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction('media','readwrite');const req=tx.objectStore('media').openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;const e=cursor.value as MediaEntry;if(e.kind==='image'&&hasCategory(e,old)){const next=transform(memberships(e));cursor.update({...e,category:next[0]??'',categories:next});}cursor.continue();};tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};});
+   setStimuli(prev=>prev.map(x=>{const next=transform(memberships(x));return {...x,category:next[0]??'',categories:next};}));setCategories(transform);setSavedPrograms(prev=>prev.map(p=>({...p,target:replace(p.target),attributeRules:p.attributeRules?rules(p.attributeRules):undefined})));setAttributeRules(rules);setTarget(replace);setBulkCategory(replace);setLibraryCategory(c=>c===old?(remove?'all':name):c);setManageCategory(remove?'':name);setCategoryLabel(remove?'':name);setLibraryPage(1);setStatus(remove?'Category deleted; images preserved.':'Category renamed.');
+   }catch{setStatus('Could not update category.');}finally{setCategoryBusy(false);}
+ };
+ const renameCategory=()=>editCategory(false);
+ const deleteCategory=()=>editCategory(true);
  const uploadImages=async(files:FileList|null)=>{
-
-
-
-   if(!files)return;if(!categories.includes(uploadCategory)){setStatus('Create or select a category before importing images');return;}const added:Stimulus[]=[];
-
-
-
-   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[\_-]/g,' ');const category=inferCategory(f.name,categories,uploadCategory);await mediaPut({id,name,kind:'image',blob:f,category});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category});}setStimuli(prev=>[...prev,...added]);setIncludedImageIds(prev=>prev===null?null:[...prev,...added.map(s=>s.id)]);setTarget(prev=>prev||added[0]?.category||'');setStatus(`${added.length} image(s) saved locally`);}catch{setStatus('Image import failed: check device storage');}
-
-
-
+   if(!files||!ready||categoryBusy)return;setCategoryBusy(true);const added:Stimulus[]=[];
+   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]/g,' ');await mediaPut({id,name,kind:'image',blob:f,category:'',categories:[]});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category:'',categories:[]});}setStatus(`${added.length} image(s) uploaded.`);}catch{setStatus('Upload interrupted; successfully saved images retained.');}finally{setStimuli(prev=>[...prev,...added]);setLibraryCategory('all');setLibrarySearch('');setLibraryPage(1);setCategoryBusy(false);}
  };
-
-
 
  const normalizeAudioName = (name:string) => name.trim().normalize('NFC').toLocaleLowerCase();
 
@@ -1137,11 +1003,11 @@ function App(){
  const respond=async(id:string)=>{
    // Correction presentations are instructional only: they are never added to trials,
    // session history, CSV exports, or mastery calculations.
-   if(responseLockedRef.current || choice!==null || audioBusy || !activeRunRef.current || pausedRef.current)return;
+   if(waitingNext || selectingTarget || responseLockedRef.current || choice!==null || audioBusy || !activeRunRef.current || pausedRef.current)return;
    const selectedStimulus=array.find(s=>s.id===id);
    if(!selectedStimulus)return;
    const isCorrection=correctionsRemainingRef.current>0;
-   const isCorrect=selectedStimulus.category===target;
+   const isCorrect=selectedStimulus.id===correctIdRef.current;
    const shouldPlay=!isCorrection && isCorrect && (reinforcePrompted||prompt==='Independent') && !!audioRef.current;
    const runId=sessionRunId.current;
    const epoch=advanceEpochRef.current;
@@ -1149,9 +1015,9 @@ function App(){
    setChoice(id);
    setAudioBusy(shouldPlay);
    if(!isCorrection){
-     lastInitialRef.current={array:[...array],startedAt:startAt.current,number:trialCountRef.current+1};
+     lastInitialRef.current={array:[...array],startedAt:startAt.current,number:trialCountRef.current+1,target:trialTargetRef.current,correctId:correctIdRef.current};
      trialCountRef.current++;
-     setTrials(prev=>[...prev,{number:trialCountRef.current,time:new Date().toISOString(),target,
+     setTrials(prev=>[...prev,{number:trialCountRef.current,time:new Date().toISOString(),target:trialTargetRef.current,
        selected:`${selectedStimulus.category}: ${selectedStimulus.name}`,correct:isCorrect,prompt,
        latencyMs:Math.round(performance.now()-startAt.current),audioPlayed:shouldPlay,voided:false}]);
      if(!isCorrect && errorCorrectionCount>0){
@@ -1163,6 +1029,8 @@ function App(){
      correctionsRemainingRef.current=remaining;
      
    }
+   const waitForTeacher=isCorrect||correctionsRemainingRef.current===0;
+   if(waitForTeacher)setWaitingNext(true);
    if(shouldPlay){
      try{
        const a=audioRef.current!;
@@ -1173,27 +1041,35 @@ function App(){
          new Promise<void>(resolve=>setTimeout(resolve,8000))
        ]);
      }catch{setAudioError('Audio playback was blocked. Test audio in setup before retrying.');}
-   }else{
+   }else if(!waitForTeacher){
      await new Promise<void>(resolve=>setTimeout(resolve,650));
    }
-   if(sessionRunId.current===runId && activeRunRef.current && !pausedRef.current && advanceEpochRef.current===epoch){
-     if(correctionsRemainingRef.current>0){
-       // Retain the exact same array and target for every correction presentation.
-       setChoice(null);
-       startAt.current=performance.now();
-     }else{
-       prepare(currentImages);
-     }
-   }
+   if(sessionRunId.current!==runId||!activeRunRef.current)return;
    responseLockedRef.current=false;
-   if(!pausedRef.current && advanceEpochRef.current!==epoch && activeRunRef.current && sessionRunId.current===runId){if(correctionsRemainingRef.current>0){setChoice(null);startAt.current=performance.now();}else{prepare(currentImages);}}
+   setAudioBusy(false);
+   if(!waitForTeacher&&!pausedRef.current&&advanceEpochRef.current===epoch){setChoice(null);startAt.current=performance.now();}
+   else if(!waitForTeacher&&!pausedRef.current){setChoice(null);startAt.current=performance.now();}
  };
 
- const next=()=>prepare(currentImages);
+ const next=()=>{if(!waitingNext||responseLockedRef.current||pausedRef.current||!activeRunRef.current)return;if(correctionsRemainingRef.current>0){setWaitingNext(false);setChoice(null);startAt.current=performance.now();}else prepare(currentImages);};
 
 
+ const sessionBlockers:string[]=[];
+ const hasSelectedProgram=!!selectedProgramId&&selectedProgramId===activeProgramId&&savedPrograms.some(p=>p.id===selectedProgramId&&p.studentId===studentId);
+ if(!activeStudent)sessionBlockers.push('Select a student first.');
+ else if(!hasSelectedProgram)sessionBlockers.push('Select a saved program in Trial Setup.');
+ else {
+   if(!isProgramSaved)sessionBlockers.push('Save program changes in Create or Edit a Program.');
+   if(!ready)sessionBlockers.push('Wait for media to finish loading.');
+   if(!target)sessionBlockers.push('Select a Stimulus Class for Target 1.');
+   else if(ready){
+     if(attributeMode&&(!attributeRules.length||attributeRules.some(rule=>!categories.includes(ruleClass(rule))||!(requiredTags(rule).length?requiredTags(rule).every(t=>!!t&&stimuli.some(s=>hasCategory(s,ruleClass(rule))&&tagsOf(s).includes(t))):categories.includes(rule[FFC_KEY])))))sessionBlockers.push('Choose a stimulus category and valid required tags for every target.');
+     else for(const rule of activeRules){const {goals,others}=pools(currentImages,rule);const label=attributeMode?ruleLabel(rule):target;if(!goals.length)sessionBlockers.push(`Assign at least one image matching all required tags for ${label}.`);if(others.length<arraySize-1)sessionBlockers.push(`Add ${arraySize-1-others.length} more eligible distractor image(s) to the stimulus class for ${label}.`);}
+     if(!Number.isInteger(arraySize)||arraySize<1)sessionBlockers.push('Choose a valid array size.');
 
- const start=()=>{if(!activeStudent){alert('Select a student profile before starting.');return;}if(!selectedProgramId || selectedProgramId!==activeProgramId || !savedPrograms.some(p=>p.id===selectedProgramId&&p.studentId===studentId)){alert('Select a saved program from Saved programs before starting a session.');return;}correctionsRemainingRef.current=0;responseLockedRef.current=false;if(!ready){alert('Media is still loading.');return;}if(currentImages.filter(s=>s.category!==target).length<arraySize-1||!currentImages.some(s=>s.category===target)){alert('Include a target image and enough distractors in this program.');return;}activeRunRef.current=true;trialCountRef.current=0;lastInitialRef.current=null;pausedRef.current=false;setSessionPaused(false);setTherapistOpen(false);advanceEpochRef.current++;setTrials([]);sessionRunId.current=uid();prepare(currentImages);setPage('run');};
+   }
+ }
+ const start=()=>{if(sessionBlockers.length){alert(sessionBlockers.join('\n'));return;}correctionsRemainingRef.current=0;responseLockedRef.current=false;activeRunRef.current=true;trialCountRef.current=0;lastInitialRef.current=null;pausedRef.current=false;setSessionPaused(false);setTherapistOpen(false);advanceEpochRef.current++;setTrials([]);sessionRunId.current=uid();prepare(currentImages);setPage('run');};
 
 
 
@@ -1337,10 +1213,11 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 `}</style>
 <div className="dtt-shell">
 <aside className="dtt-sidebar" aria-label="Workspace navigation">
- <div className="dtt-brand"><span className="dtt-brand-mark">✦</span><div><strong>ABA Trial Studio</strong><small>LOCAL WORKSPACE</small></div></div>
+ <div className="dtt-brand"><span className="dtt-brand-mark" style={{padding:0,background:"transparent"}}><svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="Trial Tech Learning logo"><rect x="5" y="5" width="110" height="110" rx="24" fill="#19354a"/><rect x="23" y="44" width="21" height="32" rx="5" fill="#ffffff"/><rect x="49" y="44" width="21" height="32" rx="5" fill="#51c4b5"/><rect x="75" y="44" width="21" height="32" rx="5" fill="#ffffff"/><path d="M54 59 L59 64 L66 54" stroke="#19354a" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div><strong>Trial Tech Learning</strong><small>A Local Workspace</small></div></div>
  <nav className="dtt-nav" aria-label="App pages">
   <button aria-current={page==='students'?'page':undefined} onClick={()=>setPage('students')}><span className="dtt-nav-icon"><AppIcon name="users"/></span>Students</button>
-  <button aria-current={page==='setup'?'page':undefined} onClick={()=>setPage('setup')}><span className="dtt-nav-icon"><AppIcon name="clipboard"/></span>Program Setup</button>
+  <button aria-current={page==='setup'?'page':undefined} onClick={()=>setPage('setup')}><span className="dtt-nav-icon"><AppIcon name="clipboard"/></span>Trial Setup</button>
+  <button aria-current={page==='create'?'page':undefined} onClick={()=>setPage('create')}><span className="dtt-nav-icon"><AppIcon name="clipboard"/></span>Create or Edit a Program</button>
   <button aria-current={page==='library'?'page':undefined} onClick={()=>setPage('library')}><span className="dtt-nav-icon"><AppIcon name="images"/></span>Stimulus Library</button>
   <button aria-current={page==='history'?'page':undefined} onClick={openHistory}><span className="dtt-nav-icon"><AppIcon name="trials"/></span>Student Trials</button>
   <button aria-current={page==='graphs'?'page':undefined} onClick={()=>{setGraphProgramId(activeProgramId||studentPrograms(savedPrograms)[0]?.id||'');setPage('graphs');}}><span className="dtt-nav-icon"><AppIcon name="chart"/></span>Performance Graphs</button>
@@ -1349,10 +1226,11 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
  <div className="dtt-side-note">● Stored locally on this device<br/>Save program changes before starting a session.</div>
 </aside>
 <div className="dtt-content">
-<header><div><span className="eyebrow">WORKSPACE / {page==='students'?'STUDENTS':page==='setup'?'PROGRAM SETUP':page==='library'?'STIMULUS LIBRARY':page==='run'?'STUDENT TRIALS':page==='results'?'SESSION RESULTS':page==='history'?'STUDENT TRIAL HISTORY':page==='data'?'DATA MANAGEMENT':'PERFORMANCE GRAPHS'}</span><h1>{page==='students'?'Students':page==='setup'?'Program setup':page==='run'?'Student trials':page==='results'?'Session results':page==='library'?'Stimulus library':page==='history'?'Student trial history':page==='data'?'Data management':'Performance graphs'}</h1></div><span className="tag">● Local only</span></header>
+<header><div><span className="eyebrow">WORKSPACE / {page==='students'?'STUDENTS':page==='setup'?'TRIAL SETUP':page==='create'?'CREATE OR EDIT A PROGRAM':page==='library'?'STIMULUS LIBRARY':page==='run'?'STUDENT TRIALS':page==='results'?'SESSION RESULTS':page==='history'?'STUDENT TRIAL HISTORY':page==='data'?'DATA MANAGEMENT':'PERFORMANCE GRAPHS'}</span><h1>{page==='students'?'Students':page==='setup'?'Trial Setup':page==='create'?'Create or Edit a Program':page==='run'?'Student trials':page==='results'?'Session results':page==='library'?'Stimulus library':page==='history'?'Student trial history':page==='data'?'Data management':'Performance graphs'}</h1></div><span className="tag">● Local only</span></header>
 <nav className="dtt-mobile-nav" aria-label="App pages">
  <button aria-current={page==='students'?'page':undefined} onClick={()=>setPage('students')}><AppIcon name="users" size={17}/> Students</button>
- <button aria-current={page==='setup'?'page':undefined} onClick={()=>setPage('setup')}><AppIcon name="clipboard" size={17}/> Program setup</button>
+ <button aria-current={page==='setup'?'page':undefined} onClick={()=>setPage('setup')}><AppIcon name="clipboard" size={17}/> Trial Setup</button>
+ <button aria-current={page==='create'?'page':undefined} onClick={()=>setPage('create')}><AppIcon name="clipboard" size={17}/> Create or Edit a Program</button>
  <button aria-current={page==='library'?'page':undefined} onClick={()=>setPage('library')}><AppIcon name="images" size={17}/> Stimulus library</button>
  <button aria-current={page==='history'?'page':undefined} onClick={openHistory}><AppIcon name="trials" size={17}/> Student trials</button>
  <button aria-current={page==='graphs'?'page':undefined} onClick={()=>{setGraphProgramId(activeProgramId||studentPrograms(savedPrograms)[0]?.id||'');setPage('graphs');}}><AppIcon name="chart" size={17}/> Performance graphs</button>
@@ -1367,25 +1245,27 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
   {activeStudent&&<><h3>Assign a program template to {activeStudent.name}</h3><p className="hint">Creates an independent copy of the program for this student. You can use any existing program as a template; past sessions are never copied.</p><div className="actions"><select value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose a template…</option>{savedPrograms.filter(p=>p.studentId!==studentId).map(p=><option key={p.id} value={p.id}>{p.name}{p.studentId?' (student template)':' (legacy template)'}</option>)}</select><button className="secondary" disabled={!templateProgramId} onClick={assignTemplate}>Assign copy</button></div></>}
   {savedPrograms.some(p=>!p.studentId)||sessionHistory.some(x=>!x.studentId)?<p className="hint">Legacy data preserved: {savedPrograms.filter(p=>!p.studentId).length} unassigned program(s), {sessionHistory.filter(x=>!x.studentId).length} unassigned session(s). Assign program copies above; legacy sessions remain unassigned to avoid misattribution.</p>:null}
  </section>}
- {page==='setup'&&!activeStudent&&<section className="panel"><h2>Select a student first</h2><p className="hint">Open Students to choose the workspace where new sessions will be saved.</p><button className="primary" onClick={()=>setPage('students')}>Open students →</button></section>}
- {page==='setup'&&activeStudent&&<div className="dtt-setup-sticky-actions" role="region" aria-label="Program actions">
+ {(page==='setup'||page==='create')&&!activeStudent&&<section className="panel"><h2>Select a student first</h2><p className="hint">Open Students to choose the workspace where new sessions will be saved.</p><button className="primary" onClick={()=>setPage('students')}>Open students →</button></section>}
+ {(page==='setup'||page==='create')&&activeStudent&&<div className="dtt-setup-sticky-actions" role="region" aria-label="Program actions">
   <div className="dtt-setup-action-buttons">
-    <button className="secondary" type="button" onClick={saveProgram}><AppIcon name="save" size={17}/>{isProgramSaved?'Save Skill Program':'Save Skill Program'}</button>
-    <button className="secondary" type="button" onClick={saveAsNewProgram}><AppIcon name="copy" size={17}/>Save as New Program</button>
-    <button className="primary" type="button" onClick={start} disabled={!selectedProgramId||selectedProgramId!==activeProgramId||!savedPrograms.some(p=>p.id===selectedProgramId&&p.studentId===studentId)||!ready||!currentImages.some(s=>s.category===target)||currentImages.filter(s=>s.category!==target).length<arraySize-1}><AppIcon name="play" size={17}/>Start session</button>
+    {page==='create'&&program.trim()&&<button className="secondary" type="button" onClick={saveProgram}><AppIcon name="save" size={17}/>{isProgramSaved?'Save Skill Program':'Save Skill Program'}</button>}
+    {page==='create'&&<button className="secondary" type="button" onClick={openNewProgram}>New Program</button>}
+    {page==='create'&&activeProgramId&&<button className="secondary" type="button" onClick={()=>{const name=window.prompt('Enter a name for the copy:',program+' copy')?.trim();if(!name)return;if(savedPrograms.some(p=>p.studentId===studentId&&normalize(p.name)===normalize(name))){alert('A program with this name already exists.');return;}const id=uid();setSavedPrograms(prev=>[...prev,{...makeProgram(id),name}]);setProgram(name);setActiveProgramId(id);setSelectedProgramId(id);setStatus('Saved as a new program: '+name);}}><AppIcon name="copy" size={17}/>Save as New Program</button>}
+    {page==='setup'&&<button className="primary" type="button" onClick={start} disabled={sessionBlockers.length>0}><AppIcon name="play" size={17}/>Start session</button>}
   </div>
-  <p className={'dtt-setup-save-status '+(isProgramSaved?'saved':'unsaved')} role="status" aria-live="polite">{isProgramSaved?'✓ All changes saved':activeProgramId?'● Unsaved changes':'● New program — not saved yet'}</p>
+  <div className={'dtt-setup-save-status '+(page==='setup'&&sessionBlockers.length?'unsaved':isProgramSaved?'saved':'unsaved')} role="status" aria-live="polite" style={{textAlign:'right',whiteSpace:'normal',maxWidth:480}}>{page==='setup'?(sessionBlockers.length?<><strong>Cannot start session</strong>{sessionBlockers.map(message=><div key={message}>{message}</div>)}</>:`✓ All changes saved · Ready to start (${arraySize} images per trial)`):isProgramSaved?'✓ All changes saved':activeProgramId?'● Unsaved changes':'● New program — not saved yet'}</div>
 </div>}
- {page==='setup'&&activeStudent&&<><section className="panel"><h2>Saved programs · {activeStudent.name}</h2><p className="hint">{status}. Programs are stored on this device. Save again after making changes.</p><div className="actions"><select value={selectedProgramId} onChange={e=>{const id=e.target.value;setSelectedProgramId(id);if(id)loadProgram(id);else setActiveProgramId(null);}}><option value="">Choose saved program…</option>{studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="secondary" disabled={!selectedProgramId} onClick={()=>deleteProgram(selectedProgramId)}>Delete program</button></div><div className="dtt-template-import" style={{marginTop:16,paddingTop:14,borderTop:'1px solid #e2e8f0'}}><h3>Load a program from another student</h3><p className="hint">Choose an existing program to create an independent copy for {activeStudent.name}. The original student's sessions and performance data will not be copied.</p><div className="actions"><select aria-label="Program from another student" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose another student's program…</option>{savedPrograms.filter(p=>p.studentId!==studentId).map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={assignTemplate}>Copy and load program</button></div></div><p className="hint">Editing: {activeProgramId?savedPrograms.find(p=>p.id===activeProgramId)?.name||'Current program':'New unsaved program'}</p><p className="hint">Saved sessions: {studentSessions(sessionHistory).length}. <button className="secondary small" onClick={openHistory}>View past trials</button> Session CSV exports are available in Student Trials. Full workspace backup is available in Data Management.</p></section><div className="layout"><section className="panel"><h2>Skill acquisition program</h2><label>Program name<input value={program} onChange={e=>setProgram(e.target.value)}/></label><label>Instruction / target category<select value={target} onChange={e=>setTarget(e.target.value as Category)}><option value="" disabled>Select a target category…</option>{categories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></label><label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{[2,3,4,6,9].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><h3>Stimulus library</h3><p className="hint">{currentImages.length} of {stimuli.length} images are included in this program. Manage categories, uploads and images on the separate Stimulus Library page.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Stimulus Library →</button></section>
+ {page==='setup'&&activeStudent&&<><section className="panel"><h2>Saved programs · {activeStudent.name}</h2><p className="hint">{status}. Programs are stored on this device. Save again after making changes.</p><div className="actions"><select value={selectedProgramId} onChange={e=>{const id=e.target.value;setSelectedProgramId(id);if(id)loadProgram(id);else setActiveProgramId(null);}}><option value="">Choose saved program…</option>{studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="secondary" disabled={!selectedProgramId} onClick={()=>deleteProgram(selectedProgramId)}>Delete program</button></div><p className="hint">Editing: {program||'No program selected'}</p><p className="hint">Saved sessions: {studentSessions(sessionHistory).length}. <button className="secondary small" onClick={openHistory}>View past trials</button> Session CSV exports are available in Student Trials. Full workspace backup is available in Data Management.</p><button className="secondary" disabled={!activeProgramId} onClick={()=>setPage('create')}>Edit selected program</button></section></>}
+ {page==='create'&&activeStudent&&<><section className="panel"><h2>Load a Program</h2><p className="hint">Choose any saved program. Editing opens the original student's workspace; copying creates an independent program for {activeStudent.name}. Deleting keeps shared images and past sessions.</p><div className="actions"><select aria-label="Load a Program" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose a saved program…</option>{savedPrograms.map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;loadProgram(templateProgramId,true);}}>Edit selected program</button><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>deleteProgram(templateProgramId,true)}>Delete selected program</button><button className="secondary" type="button" disabled={!templateProgramId||savedPrograms.some(p=>p.id===templateProgramId&&p.studentId===studentId)} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;assignTemplate();}}>Copy to current student</button></div><p className="hint">Editing: {program||'No program selected'} · {activeStudent.name}</p></section>{!program.trim()?<section className="panel"><p>Click New Program to name and configure a program, or load a saved program above.</p></section>:<><section className="panel"><h2>{program}</h2><button className="secondary" onClick={()=>{const name=window.prompt('Rename program:',program)?.trim();if(!name)return;if(savedPrograms.some(p=>p.id!==activeProgramId&&p.studentId===studentId&&normalize(p.name)===normalize(name))){alert('A program with this name already exists.');return;}setProgram(name);}}>Rename program</button></section><div className="layout"><section className="panel"><h2>Skill acquisition settings</h2>{!attributeMode?<><label>Stimulus Category<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Select a stimulus category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">Legacy category-only program.</p><button className="secondary" onClick={()=>{setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:target}]);setTargetMode('fixed');}}>Use feature, function, or class</button></>:<><label>Target Configuration<select value={configuration} onChange={e=>{const mode=e.target.value as 'single'|'combined';configureTargets(target,mode,mode==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}]);}}><option value="single">Individual Tags</option><option value="combined">Tag Combinations</option></select></label><label>Category<select value={target} onChange={e=>configureTargets(e.target.value,configuration,configuration==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}])}><option value="">Select category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">{configuration==='single'?'Select each tag to teach as a separate target.':'Select one or more tags in each group. One tag from each group forms a target.'}</p>{(configuration==='single'?[{name:'Individual tags',tags:attributeRules.flatMap(requiredTags)}]:tagGroups).map((g,i)=><div key={i} style={{border:'1px solid #ddd',padding:12,marginBottom:12}}>{configuration==='combined'&&<label>Group name<input value={g.name} onChange={e=>configureTargets(target,configuration,tagGroups.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/></label>}<div className="checks">{Array.from(new Set(stimuli.filter(x=>hasCategory(x,target)).flatMap(tagsOf))).sort().map(t=><label className="check" key={t}><input type="checkbox" checked={g.tags.includes(t)} onChange={e=>{const tags=e.target.checked?[...new Set([...g.tags,t])]:g.tags.filter(x=>x!==t);configureTargets(target,configuration,configuration==='single'?[{name:'Individual tags',tags}]:tagGroups.map((x,j)=>j===i?{...x,tags}:x));}}/>{t}</label>)}</div>{configuration==='combined'&&tagGroups.length>2&&<button className="secondary small" onClick={()=>configureTargets(target,configuration,tagGroups.filter((_,j)=>j!==i))}>Remove group</button>}</div>)}{configuration==='combined'&&<button className="secondary" onClick={()=>configureTargets(target,configuration,[...tagGroups,{name:`Group ${tagGroups.length+1}`,tags:[]}])}>Add Tag Group</button>}<h3>Available Targets</h3><p>{attributeRules.filter(r=>pools(currentImages,r).goals.length>0).length} matching targets</p><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{attributeRules.filter(r=>requiredTags(r).length||r[FFC_KEY]).map((r,i)=><span key={i} style={{padding:8,border:'1px solid #ddd',borderRadius:8}}>{requiredTags(r).join(' + ')||r[FFC_KEY]} · {pools(currentImages,r).goals.length} exemplars</span>)}</div><p className="hint">Only combinations with matching images are generated. Save the program before starting a session.</p>{attributeRules.length>0&&<label>Target presentation<select value={targetMode} onChange={e=>setTargetMode(e.target.value as TargetMode)}><option value="fixed">Fixed (first target only)</option><option value="random">Randomized</option><option value="sequential">Sequential</option><option value="manual">Manual — teacher selects each target</option></select></label>}<p className="hint">One target is sufficient. Each trial presents exactly one correct image and eligible distractors from its stimulus class.</p></>}<label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{![1,2,3,4,5,6,7].includes(arraySize)&&<option value={arraySize} disabled>{arraySize} images (legacy)</option>}{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><p className="hint">Array size is exact: one correct target and the remaining positions must be eligible distractors.</p><h3>Stimulus library</h3><p className="hint">Images are selected automatically from the shared library using your selected category and required tags. Manage images and categories in the Stimulus Library.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Stimulus Library →</button></section>
 
 
 
  <section className="panel"><h2>Session mode</h2>
-   <p className="hint">Choose whether the therapist control panel is available during this program's sessions. Both modes show the student the image array and End Session button.</p>
+   <p className="hint">Choose whether the teacher control panel is available during this program's sessions. Both modes show the student the image array and End Session button.</p>
    <label>Mode for this program
      <select value={therapistMode?'therapist':'student'} onChange={e=>setTherapistMode(e.target.value==='therapist')}>
-       <option value="therapist">Therapist Mode — enable hidden controls</option>
-       <option value="student">Student Mode — no therapist control panel</option>
+       <option value="therapist">Teacher Mode — enable hidden controls</option>
+       <option value="student">Student Mode — no teacher control panel</option>
      </select>
    </label>
    <p className="hint">{therapistMode?'Click or tap the lock during a session to change prompts, undo, pause, or record No Response.':'The lock and therapist panel will be hidden during sessions. The starting prompt selected below is used for initial trials.'} Save the program to retain this choice.</p>
@@ -1404,7 +1284,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
    </label>
    <p className="hint">When an initial response is incorrect, the same image array remains for the selected number of correction presentations. Apply the chosen prompt yourself. Correction responses are not scored or stored. Save the skill program to retain these settings.</p>
  </section>
- <section className="panel"><h2>Prompting</h2><p className="hint">Select prompts that will be used in this program. Select the prompt used prior to presenting the discriminative stimulus.</p><div className="checks">{PROMPTS.map(p=><label className="check" key={p}><input type="checkbox" checked={promptLevels.includes(p)} onChange={e=>{if(e.target.checked)setPromptLevels(prev=>[...prev,p]);else if(promptLevels.length>1){setPromptLevels(prev=>prev.filter(x=>x!==p));if(prompt===p)setPrompt(promptLevels.find(x=>x!==p)||'Independent')}}}/>{p}</label>)}</div><label>Starting prompt<select value={prompt} onChange={e=>setPrompt(e.target.value)}>{PROMPTS.filter(p=>promptLevels.includes(p)).map(p=><option key={p}>{p}</option>)}</select></label></section><section className="panel"><h2>Auditory reinforcement</h2><label className="upload">+ Upload audio clip<input hidden type="file" accept="audio/*,.mp3,.m4a,.wav" onChange={e=>{void uploadAudio(e.target.files?.[0]);e.target.value="";}}/></label><label>Saved audio clips<select value={audioId||''} onChange={e=>chooseAudio(e.target.value||null)}><option value="">No clip selected</option>{audioLibrary.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><p className="hint">Selected: {audioName}</p><button className="secondary" disabled={!audioId} onClick={()=>{if(audioId)void deleteAudio(audioId);}}>Delete selected audio clip</button><p className="hint">Audio clips are shared across programs. Deleting a clip removes it from the device and clears its selection in any saved programs that use it.</p><button className="secondary" disabled={!audioRef.current} onClick={()=>{audioRef.current?.play().catch(()=>setAudioError('Audio could not play.'))}}>▶ Test audio</button><label className="check"><input type="checkbox" checked={reinforcePrompted} onChange={e=>setReinforcePrompted(e.target.checked)}/>Play after prompted correct responses too</label><p className="hint">When unchecked, audio plays only after independently correct selections.</p>{audioError&&<p className="error">{audioError}</p>}</section></div></>}
+ <section className="panel"><h2>Prompting</h2><p className="hint">Select prompts that will be used in this program. Select the prompt used prior to presenting the discriminative stimulus.</p><div className="checks">{PROMPTS.map(p=><label className="check" key={p}><input type="checkbox" checked={promptLevels.includes(p)} onChange={e=>{if(e.target.checked)setPromptLevels(prev=>[...prev,p]);else if(promptLevels.length>1){setPromptLevels(prev=>prev.filter(x=>x!==p));if(prompt===p)setPrompt(promptLevels.find(x=>x!==p)||'Independent')}}}/>{p}</label>)}</div><label>Starting prompt<select value={prompt} onChange={e=>setPrompt(e.target.value)}>{PROMPTS.filter(p=>promptLevels.includes(p)).map(p=><option key={p}>{p}</option>)}</select></label></section><section className="panel"><h2>Reinforcement</h2><label className="upload">+ Upload audio clip<input hidden type="file" accept="audio/*,.mp3,.m4a,.wav" onChange={e=>{void uploadAudio(e.target.files?.[0]);e.target.value="";}}/></label><label>Saved audio clips<select value={audioId||''} onChange={e=>chooseAudio(e.target.value||null)}><option value="">No clip selected</option>{audioLibrary.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><p className="hint">Selected: {audioName}</p><button className="secondary" disabled={!audioId} onClick={()=>{if(audioId)void deleteAudio(audioId);}}>Delete selected audio clip</button><p className="hint">Audio clips are shared across programs. Deleting a clip removes it from the device and clears its selection in any saved programs that use it.</p><button className="secondary" disabled={!audioRef.current} onClick={()=>{audioRef.current?.play().catch(()=>setAudioError('Audio could not play.'))}}>▶ Test audio</button><label className="check"><input type="checkbox" checked={reinforcePrompted} onChange={e=>setReinforcePrompted(e.target.checked)}/>Play after prompted correct responses too</label><p className="hint">When unchecked, audio plays only after independently correct selections.</p>{audioError&&<p className="error">{audioError}</p>}</section></div></>}</>}
 
 
 
@@ -1419,33 +1299,37 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
   </div>
   <p className="hint"><strong>Important:</strong> Restoring replaces all data currently stored in this app on this device. Export a backup first. Keep the app open until the backup finishes downloading.</p>
 </section>}
- {page==='library'&&<section className="panel">
+ {page==='library'&&<section className="panel" aria-busy={categoryBusy} style={categoryBusy?{pointerEvents:'none',opacity:0.7}:undefined}>
    <div className="actions" style={{justifyContent:'space-between',alignItems:'center'}}>
-     <div><h2 style={{marginBottom:4}}>Stimulus Library</h2><p className="hint">{stimuli.length} images in the shared library · {currentImages.length} included in {program||'current program'}</p></div>
-     <button className="secondary" onClick={()=>setPage('setup')}>← Back to program setup</button>
+     <div><h2 style={{marginBottom:4}}>Stimulus Library</h2><p className="hint">{stimuli.length} images in the shared library</p></div>
    </div>
-   <p className="hint">{status}. Adding or removing images changes only the current program. Click <strong>Save Skill Program</strong> on Program Setup to keep those changes.</p>
-   <div style={{display:'flex',flexWrap:'wrap',gap:16,alignItems:'stretch',margin:'16px 0',padding:16,border:'1px solid #dbe4ee',borderRadius:12,background:'#f8fafc'}}>
-     <div style={{flex:'1 1 270px',minWidth:0}}>
-       <div style={{fontWeight:700,marginBottom:10}}>Create a new category</div>
+   <p className="hint">{status}</p>
+   <div style={{margin:'16px 0',padding:16,border:'1px solid #dbe4ee',borderRadius:12,background:'#f8fafc'}}><div style={{fontWeight:700,marginBottom:10}}>Upload New Images</div><label className="upload">+ Choose images<input hidden multiple disabled={!ready||categoryBusy} type="file" accept="image/*" onChange={e=>{void uploadImages(e.target.files);e.target.value='';}}/></label><p className="hint">Images are uploaded without categories. Assign categories below.</p></div>
+   <div style={{display:'flex',flexDirection:'column',gap:16,alignItems:'stretch',margin:'16px 0',padding:16,border:'1px solid #dbe4ee',borderRadius:12,background:'#f8fafc'}}>
+     <div style={{minWidth:0}}>
+       <div style={{fontWeight:700,marginBottom:10}}>Create a New Category</div>
        <div style={{display:'flex',flexWrap:'wrap',alignItems:'stretch',gap:8}}>
          <input aria-label="New category name" style={{flex:'1 1 170px',minWidth:0,margin:0,minHeight:44,boxSizing:'border-box'}} value={newCategory} placeholder="e.g., shapes" onChange={e=>setNewCategory(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('create-category-button')?.click();}}}/>
-         <button id="create-category-button" className="secondary" style={{minHeight:44,margin:0,alignSelf:'stretch',whiteSpace:'nowrap'}} disabled={!newCategory.trim()} onClick={()=>{const name=newCategory.trim().toLowerCase();if(!name)return;if(categories.some(c=>c.toLowerCase()===name)){setStatus('Category already exists');return;}setCategories(prev=>[...prev,name]);setTarget(prev=>prev||name);setUploadCategory(name);setLibraryCategory(name);setLibraryPage(1);setNewCategory('');setStatus('Category created: '+name);}}>+ Create category</button>
-       </div>
-     </div>
-     <div style={{flex:'1 1 220px',minWidth:0}}>
-       <div style={{fontWeight:700,marginBottom:10}}>Import images</div>
-       <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}}>
-         <select aria-label="Category for uploaded images" style={{flex:'1 1 120px',minWidth:0,minHeight:44,margin:0,boxSizing:'border-box'}} disabled={!categories.length} value={uploadCategory} onChange={e=>setUploadCategory(e.target.value)}><option value="" disabled>{categories.length?'Select a category…':'Create a category first'}</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
-         <label className="upload" style={{margin:0,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}>+ Upload images<input hidden multiple disabled={!ready||!categories.includes(uploadCategory)} type="file" accept="image/*" onChange={e=>{void uploadImages(e.target.files);e.target.value='';}}/></label>
+         <button id="create-category-button" className="secondary" style={{minHeight:44,margin:0,alignSelf:'stretch',whiteSpace:'nowrap'}} disabled={!newCategory.trim()} onClick={()=>{const name=newCategory.trim().toLowerCase();if(!name)return;if(name==='all'){setStatus('All is reserved for the library filter');return;}if(categories.some(c=>c.toLowerCase()===name)){setStatus('Category already exists');return;}setCategories(prev=>[...prev,name]);setBulkCategory(name);setLibraryCategory('all');setLibraryPage(1);setNewCategory('');setStatus('Category created: '+name);}}>+ Create category</button>
        </div>
      </div>
    </div>
-   <p className="hint">Filenames beginning with an existing category name (such as cat_01.png) are automatically categorized. New images are included in the current program by default.</p>
+   <fieldset disabled={categoryBusy||!ready} style={{border:'1px solid #dbe4ee',borderRadius:12,padding:16,margin:'16px 0',minWidth:0}}>
+     <legend>Manage categories</legend>
+     <div className="actions" style={{alignItems:'end'}}>
+       <label>Category<select value={manageCategory} onChange={e=>{setManageCategory(e.target.value);setCategoryLabel(e.target.value);}}><option value="">Select a category</option>{categories.map(c=><option key={c} value={c}>{c} ({stimuli.filter(x=>hasCategory(x,c)).length} images)</option>)}</select></label>
+       <label>Category label<input value={categoryLabel} disabled={!manageCategory} onChange={e=>setCategoryLabel(e.target.value)}/></label>
+       <button className="secondary" type="button" disabled={!manageCategory||!categoryLabel.trim()||categoryLabel.trim()===manageCategory} onClick={()=>{void renameCategory();}}>Rename category</button>
+       <button className="secondary" type="button" disabled={!manageCategory} onClick={()=>{void deleteCategory();}} style={{color:'#b91c1c'}}>Delete category</button>
+     </div>
+     <p className="hint">Renaming updates images and saved program targets. Deleting a category removes only that membership and clears affected program targets. Historical trials are unchanged.</p>
+   </fieldset>
+   <p className="hint">Categories organize images. Custom tags describe their features, functions or classes. No automatic tagging.</p>
+   <fieldset disabled={categoryBusy||!ready} style={{border:'1px solid #dbe4ee',borderRadius:12,padding:16,margin:'16px 0'}}><legend>Custom tags</legend><p className="hint">Select images below, then create a tag or assign an existing tag. Tags are reusable across categories.</p><div className="actions"><input value={newTag} placeholder="New tag name" onChange={e=>setNewTag(e.target.value)}/><button className="secondary" disabled={!newTag.trim()||!librarySelected.length} onClick={()=>{void changeTags(librarySelected,newTag);setNewTag('');}}>Create and assign tag</button><select value={bulkTag} onChange={e=>setBulkTag(e.target.value)}><option value="">Choose existing tag</option>{allTags.map(t=><option key={t}>{t}</option>)}</select><button className="secondary" disabled={!bulkTag||!librarySelected.length} onClick={()=>void changeTags(librarySelected,bulkTag)}>Assign tag to selected</button><button className="secondary" disabled={!bulkTag||!librarySelected.length} onClick={()=>void changeTags(librarySelected,bulkTag,true)}>Remove tag from selected</button><button className="secondary" disabled={!bulkTag} onClick={()=>{const n=window.prompt('Rename tag',bulkTag)?.trim();if(n&&!allTags.some(t=>t.toLowerCase()===n.toLowerCase()))void changeTags(stimuli.filter(s=>tagsOf(s).includes(bulkTag)).map(s=>s.id),bulkTag,false,n);}}>Rename tag</button><button className="secondary" disabled={!bulkTag} onClick={()=>{if(window.confirm('Delete this tag from all images? Affected targets must be reconfigured.'))void changeTags(stimuli.filter(s=>tagsOf(s).includes(bulkTag)).map(s=>s.id),bulkTag,false,'');}}>Delete tag</button></div></fieldset>
    <div className="actions" style={{alignItems:'end',flexWrap:'wrap',margin:'16px 0'}}>
      <label>Search<input value={librarySearch} placeholder="Search image names…" onChange={e=>{setLibrarySearch(e.target.value);setLibraryPage(1);}}/></label>
-     <label>Category<select value={libraryCategory} onChange={e=>{setLibraryCategory(e.target.value);setLibraryPage(1);}}><option value="all">All categories ({categories.length})</option>{categories.map(c=><option key={c} value={c}>{c} ({stimuli.filter(s=>s.category===c).length})</option>)}</select></label>
-     <label>Program status<select value={libraryScope} onChange={e=>{setLibraryScope(e.target.value as 'all'|'included'|'excluded');setLibraryPage(1);}}><option value="all">All images</option><option value="included">Included in program</option><option value="excluded">Excluded from program</option></select></label>
+     <label>Category<select value={libraryCategory} onChange={e=>{setLibraryCategory(e.target.value);setLibraryPage(1);}}><option value="all">All images</option><option value="__uncategorized__">Uncategorized</option>{categories.map(c=><option key={c} value={c}>{c} ({stimuli.filter(s=>hasCategory(s,c)).length})</option>)}</select></label>
+     <label>Tag<select value={tagFilter} onChange={e=>{setTagFilter(e.target.value);setLibraryPage(1);}}><option value="">All tags</option>{allTags.map(t=><option key={t}>{t}</option>)}</select></label>
      <label>Images per page<select value={libraryPageSize} onChange={e=>{setLibraryPageSize(Number(e.target.value));setLibraryPage(1);}}>{[12,24,48,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
    </div>
    <div className="actions" style={{flexWrap:'wrap',alignItems:'center',marginBottom:12}}>
@@ -1453,17 +1337,16 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
      <button className="secondary small" onClick={()=>setLibrarySelected(prev=>Array.from(new Set([...prev,...libraryFiltered.map(s=>s.id)])))}>Select all filtered ({libraryFiltered.length})</button>
      <button className="secondary small" onClick={()=>setLibrarySelected([])}>Clear selection</button>
      <span className="hint">{librarySelected.length} selected · {selectedVisible.length} on this page</span>
-     <button className="secondary small" disabled={!librarySelected.length} onClick={()=>bulkProgram(librarySelected,true)}>Add selected to program</button>
-     <button className="secondary small" disabled={!librarySelected.length} onClick={()=>bulkProgram(librarySelected,false)}>Remove selected from program</button>
+     <label>Destination category<select value={categories.includes(bulkCategory)?bulkCategory:''} onChange={e=>setBulkCategory(e.target.value)}><option value="">Select a category…</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+     <button className="secondary small" disabled={!ready||categoryBusy||!categories.includes(bulkCategory)||!stimuli.some(s=>librarySelected.includes(s.id)&&!hasCategory(s,bulkCategory))} onClick={()=>void changeMemberships(librarySelected,bulkCategory)}>Add selected to category</button>
    </div>
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(155px,1fr))',gap:12}}>
      {visibleLibrary.map(s=><div key={s.id} style={{border:`2px solid ${librarySelected.includes(s.id)?'#2563eb':'#e2e8f0'}`,borderRadius:10,padding:10,minWidth:0}}>
        <label style={{display:'flex',gap:8,alignItems:'center',marginBottom:8}}><input type="checkbox" checked={librarySelected.includes(s.id)} onChange={e=>setLibrarySelected(prev=>e.target.checked?Array.from(new Set([...prev,s.id])):prev.filter(id=>id!==s.id))}/> Select</label>
        <img src={s.url} alt={s.name} style={{width:'100%',height:112,objectFit:'contain',borderRadius:6,background:'#f1f5f9'}}/>
-       <p style={{fontSize:12,fontWeight:700,margin:'6px 0',color:imageIncluded(s.id)?'#16803c':'#64748b'}}>{imageIncluded(s.id)?'✓ Included in program':'Excluded from program'}</p>
        <input aria-label={'Name for '+s.name} defaultValue={s.name} key={s.id+':name:'+s.name} onBlur={e=>{void renameImage(s,e.target.value);}} style={{width:'100%',marginBottom:6}}/>
-       <select aria-label={'Category for '+s.name} value={s.category} onChange={e=>{void changeCategory(s,e.target.value as Category);}} style={{width:'100%',marginBottom:6}}>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
-       <button className="secondary small" style={{width:'100%',marginBottom:6}} onClick={()=>imageIncluded(s.id)?removeFromProgram(s.id):addToProgram(s.id)}>{imageIncluded(s.id)?'Remove from program':'Add to program'}</button>
+       <div style={{fontSize:12,marginBottom:6}}>{memberships(s).length?memberships(s).map(c=><button key={c} className="secondary small" disabled={categoryBusy} onClick={()=>{if(window.confirm(`Remove membership in ${c}?`))void changeMemberships([s.id],c,true);}}>{c} ×</button>):'Uncategorized'}</div><select aria-label={'Add category for '+s.name} value="" onChange={e=>{if(e.target.value)void changeMemberships([s.id],e.target.value);}}><option value="">Add category…</option>{categories.filter(c=>!hasCategory(s,c)).map(c=><option key={c}>{c}</option>)}</select>
+       <div style={{fontSize:12,marginTop:8}}>Tags: {tagsOf(s).map(t=><button key={t} className="secondary small" onClick={()=>void changeTags([s.id],t,true)}>{t} ×</button>)}</div><select aria-label={'Add tag for '+s.name} value="" onChange={e=>{if(e.target.value)void changeTags([s.id],e.target.value);}}><option value="">Add existing tag…</option>{allTags.filter(t=>!tagsOf(s).includes(t)).map(t=><option key={t}>{t}</option>)}</select>
        <button className="secondary small" style={{width:'100%'}} onClick={()=>{void removeFromLibrary(s);setLibrarySelected(prev=>prev.filter(id=>id!==s.id));}}>Delete from library</button>
      </div>)}
    </div>
@@ -1474,18 +1357,18 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
      <button className="secondary" disabled={libraryPage>=libraryPages} onClick={()=>setLibraryPage(p=>Math.min(libraryPages,p+1))}>Next →</button>
    </div>
    <p className="hint">Deleting from the shared library is permanent and affects every saved program. Each deletion requires confirmation.</p>
-   <button className="primary" onClick={()=>setPage('setup')}>Back to setup to save program →</button>
+
  </section>}
 
  {page==='run'&&<section className="dtt-run-only" aria-label="Active student trial session">
    <button className="secondary dtt-end-session" type="button" onClick={confirmEndSession}>End session</button>
-   {therapistMode&&<button className="dtt-therapist-lock" type="button" aria-label="Open therapist controls" title="Open therapist controls" onClick={openTherapist}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>}
-   <div className="trial-images dtt-student-array" style={{gridTemplateColumns:`repeat(${array.length<=3?array.length:array.length<=4?2:3}, minmax(0,1fr))`}}>
+   {therapistMode&&<button className="dtt-therapist-lock" type="button" aria-label="Open teacher controls" title="Open teacher controls" onClick={openTherapist}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>}
+   {selectingTarget?<div className="panel" style={{maxWidth:860,margin:'60px auto',padding:24}}><h2>Select Target</h2><p className="hint">Keep this screen out of the learner's view.</p><div role="group" aria-label="Select target for next trial" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10,margin:"16px 0"}}>{activeRules.map((r,i)=><button key={i} type="button" aria-pressed={manualIndex===String(i)} className={manualIndex===String(i)?"primary":"secondary"} disabled={sessionPaused} style={{minHeight:54,whiteSpace:"normal",overflowWrap:"anywhere",outline:manualIndex===String(i)?"2px solid currentColor":undefined,outlineOffset:2}} onClick={()=>setManualIndex(String(i))}>{[...requiredTags(r),r[FFC_KEY]].filter(Boolean).join(" + ")||ruleLabel(r)}{manualIndex===String(i)?" ✓":""}</button>)}</div><button className="primary full" disabled={manualIndex===''||sessionPaused} onClick={()=>prepare(currentImages,Number(manualIndex))}>Present Trial</button></div>:waitingNext?<div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"60vh",width:"100%"}}><button className="primary" type="button" disabled={audioBusy||sessionPaused} onClick={next}>Next Trial</button></div>:<div className="trial-images dtt-student-array" style={{gridTemplateColumns:`repeat(${array.length<=3?array.length:array.length<=4?2:3}, minmax(0,1fr))`}}>
      {array.map(s=><button key={s.id} className={'stimulus '+(choice===s.id?'chosen':'')} disabled={choice!==null||sessionPaused} onClick={()=>{void respond(s.id);}} aria-label={s.name}><img src={s.url} alt={s.name}/></button>)}
-   </div>
+   </div>}
    {sessionPaused&&!therapistOpen&&<div className="dtt-paused-indicator">Session paused · Tap the lock icon to open controls</div>}
-   {therapistMode&&therapistOpen&&<div className="dtt-therapist-backdrop"><div className="dtt-therapist-panel" role="dialog" aria-modal="true" aria-label="Therapist controls">
-     <h2>Therapist controls</h2><p className="hint">Student selections are paused while controls are open.</p>
+   {therapistMode&&therapistOpen&&<div className="dtt-therapist-backdrop"><div className="dtt-therapist-panel" role="dialog" aria-modal="true" aria-label="Teacher controls">
+     <h2>Teacher controls</h2><p>Current target: {trialTarget}</p><p className="hint">Student selections are paused while controls are open.</p>
      <label>Prompt for next initial trial<select value={prompt} onChange={e=>setPrompt(e.target.value)}>{PROMPTS.filter(p=>promptLevels.includes(p)).map(p=><option key={p}>{p}</option>)}</select></label>
      <div className="dtt-therapist-actions"><button className="secondary" onClick={undoResponse}>Undo last response</button><button className="secondary" onClick={recordNoResponse}>Record no response</button></div>
      <button className="primary" onClick={closeTherapist}>Resume session · Close controls</button>
@@ -1495,7 +1378,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 
 
 
- {page==='results'&&<section className="panel"><h2>Session summary</h2><div className="stats"><div><strong>{valid.length}</strong><span>Valid trials</span></div><div><strong>{valid.length?Math.round(correct/valid.length*100):0}%</strong><span>Correct</span></div><div><strong>{valid.length?Math.round(independent/valid.length*100):0}%</strong><span>Independent correct</span></div></div><div className="actions"><button className="primary" onClick={csv}>Download CSV</button><button className="secondary" onClick={()=>setPage('setup')}>Back to setup</button><button className="secondary" onClick={()=>{activeRunRef.current=true;trialCountRef.current=trials.length;pausedRef.current=false;setSessionPaused(false);setTherapistOpen(false);prepare(currentImages);setPage('run')}}>Resume trials</button></div><div className="table-wrap"><table><thead><tr><th>#</th><th>Target</th><th>Selected</th><th>Result</th><th>Prompt</th><th>Latency</th><th>Action</th></tr></thead><tbody>{trials.map((t,i)=><tr key={i} className={t.voided?'voided':''}><td>{t.number}</td><td>{t.target}</td><td>{t.selected}</td><td>{t.correct?'Correct':'Incorrect'}</td><td>{t.prompt}</td><td>{(t.latencyMs/1000).toFixed(1)}s</td><td><button className="small secondary" onClick={()=>toggleVoid(i)}>{t.voided?'Restore':'Void'}</button></td></tr>)}</tbody></table></div><p className="hint">Voided records remain in the exported CSV for auditability. No data is uploaded to a server. This prototype does not yet include encrypted backups or a production-grade clinical audit trail.</p></section>}
+ {page==='results'&&<section className="panel"><h2>Session summary</h2><div className="stats"><div><strong>{valid.length}</strong><span>Valid trials</span></div><div><strong>{valid.length?Math.round(correct/valid.length*100):0}%</strong><span>Correct</span></div><div><strong>{valid.length?Math.round(independent/valid.length*100):0}%</strong><span>Independent correct</span></div></div><div className="actions"><button className="primary" onClick={csv}>Download CSV</button><button className="secondary" onClick={()=>setPage('setup')}>Back to Trial Setup</button><button className="secondary" onClick={()=>{activeRunRef.current=true;trialCountRef.current=trials.length;pausedRef.current=false;setSessionPaused(false);setTherapistOpen(false);prepare(currentImages);setPage('run')}}>Resume trials</button></div><div className="table-wrap"><table><thead><tr><th>#</th><th>Target</th><th>Selected</th><th>Result</th><th>Prompt</th><th>Latency</th><th>Action</th></tr></thead><tbody>{trials.map((t,i)=><tr key={i} className={t.voided?'voided':''}><td>{t.number}</td><td>{t.target}</td><td>{t.selected}</td><td>{t.correct?'Correct':'Incorrect'}</td><td>{t.prompt}</td><td>{(t.latencyMs/1000).toFixed(1)}s</td><td><button className="small secondary" onClick={()=>toggleVoid(i)}>{t.voided?'Restore':'Void'}</button></td></tr>)}</tbody></table></div><p className="hint">Voided records remain in the exported CSV for auditability. No data is uploaded to a server. This prototype does not yet include encrypted backups or a production-grade clinical audit trail.</p></section>}
 
 
 
@@ -1552,13 +1435,19 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
  {page==='graphs'&&<section className="panel">
    <h2>Performance graphs · {activeStudent?.name||'No student selected'}</h2>
    <p className="hint">Percentage correct per completed session. Voided trials are excluded. Mastery settings are saved automatically for each program.</p>
-   <label>Saved skill program
+   <section style={{margin:'16px 0',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#f8fafc'}}><h3 style={{marginTop:0}}>Saved Skill Program</h3>
+   <label>
      <select value={graphProgramId} onChange={e=>setGraphProgramId(e.target.value)}>
        <option value="">Choose a program…</option>
        {studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
      </select>
    </label>
+   </section>
    {graphProgram?<>
+     <section style={{margin:'16px 0',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#f8fafc'}}><h3 style={{marginTop:0}}>Session Range</h3>
+     <div className="actions"><label>Start session <input type="number" min={1} step={1} value={graphStartSession} onChange={e=>setGraphStartSession(e.target.value)}/></label><label>End session <input type="number" min={1} step={1} value={graphEndSession} onChange={e=>setGraphEndSession(e.target.value)}/></label><button type="button" className="secondary" onClick={()=>{setGraphStartSession('');setGraphEndSession('');}}>Show all sessions</button></div>
+     </section>
+     <section style={{margin:'16px 0',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#f8fafc'}}><h3 style={{marginTop:0}}>Mastery Criteria</h3>
      <div className="actions" style={{margin:'14px 0'}}>
        <label>Mastery criterion (%)
          <input type="number" min={0} max={100} step={1} value={criterion}
@@ -1581,56 +1470,27 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
      </div>
      <p className="hint">Mastery: {criterion}% correct; consecutive sessions: {requiredSessions??'Not applicable'}; consecutive days: {requiredDays??'Not applicable'}. When both are required, both must be met. Settings save automatically.</p>
      <p className="hint">Consecutive days are calendar days with sessions on each day. Every valid session on a day must meet the percentage criterion; a skipped day breaks the streak. With both streak options set to Not applicable, the latest session determines whether the percentage criterion is met.</p>
-     <label style={{maxWidth:280}}>Chart X-axis
-       <select value={graphXAxis} onChange={e=>setGraphXAxis(e.target.value as 'session'|'date')}>
-         <option value="session">Session number</option>
-         <option value="date">Date</option>
-       </select>
-     </label>
-     {graphXAxis==='date'&&<section style={{margin:'12px 0 18px',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#f8fafc'}} aria-label="Graph date range">
-       <h3 style={{marginTop:0}}>Graph date range</h3>
-       <div className="actions">
-         <label>Start date <input type="date" value={graphStartDate} max={graphEndDate||undefined} onChange={e=>setGraphStartDate(e.target.value)}/></label>
-         <label>Stop date <input type="date" value={graphEndDate} min={graphStartDate||undefined} onChange={e=>setGraphEndDate(e.target.value)}/></label>
-         <button type="button" className="secondary" onClick={()=>{setGraphStartDate('');setGraphEndDate('');}}>Show all dates</button>
-       </div>
-       <p className="hint">Every calendar day in the selected range has its own X-axis position, even if no session was recorded. Only the first session per day is plotted. On long ranges, some date labels are skipped for readability, but all days remain on the axis. All sessions remain saved and are still included in mastery calculations.</p>
-       {invalidGraphDateRange&&<p role="alert" style={{color:'#b91c1c'}}>The start date must be on or before the stop date.</p>}
-     </section>}
+     </section>
      <section style={{margin:'18px 0',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#f8fafc'}} aria-label="Phase change annotations">
        <h3 style={{marginTop:0}}>Phase changes & annotations</h3>
-       <p className="hint">Choose any calendar date, including a date before sessions were recorded. The phase starts with the first session on or after that date. Phase changes do not alter trial data or mastery.</p>
-       <div className="actions">
-         <label>Choose phase start by
-           <select value={phasePlacement} onChange={e=>setPhasePlacement(e.target.value as 'date'|'session')}>
-             <option value="date">Calendar date</option>
-             <option value="session">Session number</option>
-           </select>
-         </label>
-         {phasePlacement==='date'?<label>Phase start date
-           <input type="date" value={phaseDate} onChange={e=>setPhaseDate(e.target.value)}/>
-         </label>:<label>Phase starts at session
-           <select value={phaseSessionId} onChange={e=>setPhaseSessionId(e.target.value)}>
-             <option value="">Select session…</option>
-             {graphSessions.map((s,i)=><option key={s.id} value={s.id}>Session {i+1} — {new Date(s.date).toLocaleString()}</option>)}
-           </select>
-         </label>}
+       <p className="hint">Choose the session where the phase begins.</p>
+       <div className="actions"><label>Phase starts at session<select value={phaseSessionId} onChange={e=>setPhaseSessionId(e.target.value)}><option value="">Select session…</option>{graphSessions.map((s,i)=><option key={s.id} value={s.id}>Session {i+1}</option>)}</select></label>
          <label>Phase label
            <input value={phaseLabel} maxLength={60} onChange={e=>setPhaseLabel(e.target.value)} placeholder="e.g. Intervention"/>
          </label>
-         <button type="button" className="primary" disabled={!(phasePlacement==='date'?phaseDate:phaseSessionId)||!phaseLabel.trim()} onClick={addPhaseAnnotation}>Add phase line</button>
+         <button type="button" className="primary" disabled={!phaseSessionId||!phaseLabel.trim()} onClick={addPhaseAnnotation}>Add phase line</button>
        </div>
-       <p className="hint">Phase dates appear even before the first recorded session or after the latest one. When observations exist on both sides, the line is drawn between them.</p>
+       <p className="hint">Phase lines are drawn between sessions.</p>
        {(graphProgram.phaseAnnotations||[]).length>0&&<div className="table-wrap" style={{marginTop:12}}><table><thead><tr><th>Phase</th><th>Starts at</th><th>Actions</th></tr></thead><tbody>
-         {(graphProgram.phaseAnnotations||[]).map(a=>{const idx=graphSessions.findIndex(s=>s.id===a.sessionId);return <tr key={a.id}><td>{editingPhaseId===a.id?<input aria-label="Edit phase label" value={editingPhaseLabel} maxLength={60} autoFocus onChange={e=>setEditingPhaseLabel(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();renamePhaseAnnotation(a.id);}else if(e.key==='Escape'){setEditingPhaseId(null);}}}/>:a.label}</td><td>{a.date?<input type="date" aria-label={`Phase start date for ${a.label}`} value={a.date} onChange={e=>changePhaseDate(a.id,e.target.value)}/>:idx>=0?`Session ${idx+1} · ${new Date(graphSessions[idx].date).toLocaleDateString()}`:'Session unavailable'}</td><td>{editingPhaseId===a.id?<><button type="button" className="primary small" disabled={!editingPhaseLabel.trim()} onClick={()=>renamePhaseAnnotation(a.id)}>Save label</button> <button type="button" className="secondary small" onClick={()=>setEditingPhaseId(null)}>Cancel</button></>:<button type="button" className="secondary small" onClick={()=>{setEditingPhaseId(a.id);setEditingPhaseLabel(a.label);}}>Edit label</button>} <button type="button" className="secondary small" onClick={()=>deletePhaseAnnotation(a.id)}>Delete</button></td></tr>;})}
+         {(graphProgram.phaseAnnotations||[]).map(a=>{return <tr key={a.id}><td>{editingPhaseId===a.id?<input aria-label="Edit phase label" value={editingPhaseLabel} maxLength={60} autoFocus onChange={e=>setEditingPhaseLabel(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();renamePhaseAnnotation(a.id);}else if(e.key==='Escape'){setEditingPhaseId(null);}}}/>:a.label}</td><td>{phaseSessionIndex(a)>=0?`Session ${phaseSessionIndex(a)+1}`:'Session unavailable'}</td><td>{editingPhaseId===a.id?<><button type="button" className="primary small" disabled={!editingPhaseLabel.trim()} onClick={()=>renamePhaseAnnotation(a.id)}>Save label</button> <button type="button" className="secondary small" onClick={()=>setEditingPhaseId(null)}>Cancel</button></>:<button type="button" className="secondary small" onClick={()=>{setEditingPhaseId(a.id);setEditingPhaseLabel(a.label);}}>Edit label</button>} <button type="button" className="secondary small" onClick={()=>deletePhaseAnnotation(a.id)}>Delete</button></td></tr>;})}
        </tbody></table></div>}
      </section>
-     {!invalidGraphDateRange && (graphXAxis==='date'?dateDays.length>0:graphSessions.length>0) ? <>
+     {plottedSessions.length>0 ? <>
        <figure style={{margin:'16px 0',padding:'18px 16px 12px',background:'#fff',color:'#111',border:'1px solid #e2e8f0',borderRadius:6,fontFamily:'Arial, Helvetica, sans-serif'}} aria-label={`Figure 1. ${graphProgram.name} performance graph`}>
          <div style={{fontSize:14,fontWeight:700,lineHeight:1.5}}>Figure 1</div>
          <div style={{fontSize:14,fontStyle:'italic',lineHeight:1.5,marginBottom:14}}>{graphProgram.name}</div>
        <div style={{overflowX:'auto'}}>
-         <svg viewBox={`0 0 ${graphWidth} ${graphHeight}`} role="img" aria-label={`APA-style percentage correct graph by ${graphXAxis==='date'?'date':'session number'} for ${graphProgram.name}`} style={{width:graphXAxis==='date'?graphWidth:'100%',minWidth:420,maxWidth:graphXAxis==='date'?'none':'100%',background:'#fff',fontFamily:'Arial, Helvetica, sans-serif'}}>
+         <svg viewBox={`0 0 ${graphWidth} ${graphHeight}`} role="img" aria-label={`APA-style percentage correct graph by session number for ${graphProgram.name}`} style={{width:'100%',minWidth:420,maxWidth:'100%',background:'#fff',fontFamily:'Arial, Helvetica, sans-serif'}}>
            <rect width={graphWidth} height={graphHeight} fill="#fff"/>
            {/* Minimal monochrome axes, without a background grid. */}
            <line x1={graphLeft} y1={graphTop} x2={graphLeft} y2={graphHeight-graphBottom} stroke="#111" strokeWidth="1.8"/>
@@ -1644,23 +1504,17 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
            <line x1={graphLeft} x2={graphWidth-graphRight} y1={gy(criterion)} y2={gy(criterion)} stroke="#555" strokeWidth="1.3" strokeDasharray="3 5"/>
            <text x={graphWidth-graphRight-5} y={Math.max(graphTop-7,gy(criterion)-8)} textAnchor="end" fontSize="12" fill="#333">Criterion: {criterion}%</text>
            {phaseLines.map(a=><line key={a.id} x1={a.x} x2={a.x} y1={graphTop} y2={graphHeight-graphBottom} stroke="#111" strokeWidth="1.4" strokeDasharray="7 5"/>)}
-           {phaseLabels.map(a=><text key={a.id} x={a.labelX} y={graphTop-18} textAnchor="middle" fontSize="12" fill="#111">{a.label.length>22?a.label.slice(0,21)+'…':a.label}<title>{a.label} — {new Date(a.dateForLabel).toLocaleDateString()}</title></text>)}
+           {phaseLabels.map(a=><text key={a.id} x={a.labelX} y={graphTop-18} textAnchor="middle" fontSize="12" fill="#111">{a.label.length>22?a.label.slice(0,21)+'…':a.label}<title>{a.label} — Session {a.sessionNumber}</title></text>)}
            {graphSegments.map((segment,i)=><polyline key={i} fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" points={segment.join(' ')}/>)}
            {plottedSessions.map((s,i)=><g key={s.id}>
-             <circle cx={pointX(s,i)} cy={gy(s.percent!)} r="4.2" fill="#111"><title>{new Date(s.date).toLocaleString()}: {s.percent!.toFixed(1)}% ({s.correct}/{s.valid})</title></circle>
-             {graphXAxis==='session'&&<line x1={pointX(s,i)} x2={pointX(s,i)} y1={graphHeight-graphBottom} y2={graphHeight-graphBottom+6} stroke="#111" strokeWidth="1.2"/>}
-             {graphXAxis==='session'&&(plottedSessions.length<=8||i%Math.ceil(plottedSessions.length/8)===0||i===plottedSessions.length-1)&&<text x={pointX(s,i)} y={graphHeight-graphBottom+25} textAnchor="middle" fontSize="13" fill="#111">{i+1}</text>}
+             <circle cx={pointX(s,i)} cy={gy(s.percent!)} r="4.2" fill="#111"><title>Session {firstSession+i}: {s.percent!.toFixed(1)}% ({s.correct}/{s.valid})</title></circle>
+             {<line x1={pointX(s,i)} x2={pointX(s,i)} y1={graphHeight-graphBottom} y2={graphHeight-graphBottom+6} stroke="#111" strokeWidth="1.2"/>}
+             {(plottedSessions.length<=8||i%Math.ceil(plottedSessions.length/8)===0||i===plottedSessions.length-1)&&<text x={pointX(s,i)} y={graphHeight-graphBottom+25} textAnchor="middle" fontSize="13" fill="#111">{firstSession+i}</text>}
            </g>)}
-           {graphXAxis==='date'&&dateDays.map((day,i)=>{
-             return <g key={day}>
-               <line x1={gx(i)} x2={gx(i)} y1={graphHeight-graphBottom} y2={graphHeight-graphBottom+6} stroke="#111" strokeWidth="1"/>
-               <text x={gx(i)} y={graphHeight-graphBottom+25} textAnchor="middle" fontSize="11" fill="#111">{day.slice(5,7)}/{day.slice(8,10)}{dateDays.length>60?'/'+day.slice(2,4):''}</text>
-             </g>;
-           })}
-           <text x={graphWidth/2} y={graphHeight-15} textAnchor="middle" fontSize="14" fill="#111">{graphXAxis==='date'?'Date':'Session Number'}</text>
+           <text x={graphWidth/2} y={graphHeight-15} textAnchor="middle" fontSize="14" fill="#111">Session Number</text>
          </svg>
        </div>
-       <figcaption style={{fontSize:12,lineHeight:1.5,marginTop:12,color:'#111'}}><em>Note.</em> Filled circles represent the percentage of correct initial responses per plotted session. The dotted horizontal line indicates the {criterion}% mastery criterion. Dashed vertical lines indicate manually entered phase changes. {graphXAxis==='date'?'The X-axis shows every calendar date in the selected range; only the first session of each day is plotted. Dates without sessions have no data point.':'The X-axis shows sessions in chronological order.'} Error-correction trials are excluded from plotted accuracy.</figcaption>
+       <figcaption style={{fontSize:12,lineHeight:1.5,marginTop:12,color:'#111'}}><em>Note.</em> Filled circles represent the percentage of correct initial responses per plotted session. The dotted horizontal line indicates the {criterion}% mastery criterion. Dashed vertical lines indicate manually entered phase changes. The X-axis shows sessions in chronological order. Error-correction trials are excluded from plotted accuracy.</figcaption>
        </figure>
        {graphSessions.length>0&&<div className="stats">
          <div><strong>{Math.round(graphSessions[graphSessions.length-1].percent!)}%</strong><span>Latest % correct</span></div>
@@ -1668,11 +1522,18 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
          <div><strong>{masteryDayStreak}</strong><span>Consecutive days meeting criterion</span></div>
          <div><strong>{masteryMet?'Met':'In progress'}</strong><span>Mastery criterion</span></div>
        </div>}
-       <p className="hint">{graphXAxis==='date'?'Date mode includes every calendar day in the selected range, including days without data. Only the first session per day is plotted. Missing days have no data point. All sessions still count toward mastery.':'Session number mode spaces sessions evenly.'}</p>
-       <p className="hint">Figure presentation follows APA 7 figure-component guidance. Only manually entered phase annotations appear; date-mode phase lines align with their exact calendar dates.</p>
-       <p className="hint">In session-number mode, phase lines separate sessions. In date mode, phase lines align to their selected date and may overlap an observation on that date.</p>
-       <p className="hint">{plottedSessions.length} plotted point(s) from {graphSessions.length} session(s) with valid trials. Hover or tap a point for its session date and correct/valid trial count.</p>
-     </>:<p className="hint">{graphSessions.length ? (invalidGraphDateRange?'Select a valid start and stop date.':'No sessions fall within the selected date range; the selected calendar dates are still shown on the X-axis.') : 'No completed sessions with valid trials are recorded for this program yet. Run and end a session to add a point.'}</p>}
+       <p className="hint">Sessions are spaced evenly.</p>
+       <p className="hint">Figure presentation follows APA 7 figure-component guidance. Only manually entered phase annotations appear.</p>
+       <p className="hint">Phase lines separate sessions.</p>
+       <p className="hint">{plottedSessions.length} plotted point(s) from {graphSessions.length} session(s) with valid trials. Hover or tap a point for its session number and correct/valid trial count.</p>
+     </>:<p className="hint">{graphSessions.length ? 'No sessions fall within the selected session range.' : 'No completed sessions with valid trials are recorded for this program yet. Run and end a session to add a point.'}</p>}
+     <section style={{margin:'18px 0',padding:16,border:'1px solid #cbd5e1',borderRadius:12,background:'#fff'}} aria-label="Target performance">
+       <h3 style={{marginTop:0}}>Target Performance</h3>
+       <p className="hint">{plottedSessions.length?`Sessions ${firstSession}–${firstSession+plottedSessions.length-1}`:'No sessions in selected range'} · {graphProgram.name}. Initial responses only; prompted responses are included and no responses count as incorrect.</p>
+       <div style={{display:'flex',gap:20,flexWrap:'wrap',marginBottom:16}}><span style={{color:'#176b49',fontWeight:600}}>■ Correct</span><span style={{color:'#a52e35',fontWeight:600}}>■ Incorrect</span></div>
+       {[...targetCounts.entries()].map(([key,count])=>{const pct=count.total?100*count.correct/count.total:0;const label=targetLabels.get(key)||key;const fmt=(n:number)=>`${Number(n.toFixed(1))}%`;return <div key={key} style={{marginBottom:20}}><div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><strong>{label}</strong><span>{count.total?`${count.total} trials`:'Not assessed'}</span></div>{count.total?<><div role="img" aria-label={`${label}: ${fmt(pct)} correct, ${fmt(100-pct)} incorrect`} style={{display:'flex',height:24,borderRadius:6,overflow:'hidden',margin:'6px 0'}}><div style={{width:`${pct}%`,background:'#27966b'}}/><div style={{width:`${100-pct}%`,background:'#d45353'}}/></div><div style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',fontSize:13}}><span>{fmt(pct)} correct ({count.correct})</span><span>{fmt(100-pct)} incorrect ({count.total-count.correct})</span></div></>:<div style={{background:'#e2e8f0',borderRadius:6,padding:5,marginTop:6,textAlign:'center',color:'#475569'}}>No trials recorded</div>}</div>;})}
+       {!targetCounts.size&&<p className="hint">No targets recorded for this program.</p>}
+     </section>
      <p className="hint">Older sessions are matched by their saved program name. New sessions use a permanent program ID, so future program renames will not disconnect their data.</p>
    </>:<p className="hint">Choose a saved program to see its graph and edit mastery criteria.</p>}
  </section>}
