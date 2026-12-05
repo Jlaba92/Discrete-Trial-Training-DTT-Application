@@ -1550,14 +1550,9 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 }
 
 
-
-const PRIVACY_NOTICE_KEY = 'trialtechlearning.privacyAcknowledgment.v1';
-
 function PrivacyGate(){
- const [accepted,setAccepted]=useState(()=>{
-   try{return localStorage.getItem(PRIVACY_NOTICE_KEY)==='accepted';}catch{return false;}
- });
- const [checked,setChecked]=useState(false);
+ const [accepted, setAccepted] = useState(false);
+ const [checked, setChecked] = useState(false);
  if(accepted)return <App/>;
  return <main style={{maxWidth:760}}>
    <section className="panel" aria-labelledby="privacy-title">
@@ -1574,7 +1569,7 @@ function PrivacyGate(){
      <p>Application records are designed to be stored locally. Local storage and learner IDs alone do not guarantee de-identification or regulatory compliance. Hosting providers may process ordinary connection metadata.</p>
      <p>Do not use the application if you cannot meet these requirements.</p>
      <label className="check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>I have read and understand this notice and agree not to enter or upload identifying learner information.</label>
-     <button className="primary full" disabled={!checked} onClick={()=>{if(!checked)return;try{localStorage.setItem(PRIVACY_NOTICE_KEY,'accepted');}catch{/* Require acknowledgment again on next load if storage is unavailable. */}setAccepted(true);}}>I agree — Continue to TrialTechLearning</button>
+     <button className="primary full" disabled={!checked} onClick={()=>{if(!checked)return;setAccepted(true);}}>I agree — Continue to TrialTechLearning</button>
    </section>
  </main>;
 }
