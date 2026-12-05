@@ -40,7 +40,7 @@ type Stimulus = { id: string; name: string; url: string; category: Category };
 
 
 
-const DEFAULT_CATEGORIES:Category[]=['cat','dog','bird'];
+const DEFAULT_CATEGORIES:Category[]=[];
 
 
 
@@ -177,7 +177,7 @@ function App(){
 
 
 
- const [target,setTarget] = useState<Category>('cat');
+ const [target,setTarget] = useState<Category>('');
 
  const [categories,setCategories] = useState<Category[]>(()=>readJSON('dtt-categories',DEFAULT_CATEGORIES));
 
@@ -202,7 +202,7 @@ function App(){
 
  const [includedImageIds,setIncludedImageIds] = useState<string[]|null>(null);
 
- const [uploadCategory,setUploadCategory] = useState<Category>('cat');
+ const [uploadCategory,setUploadCategory] = useState<Category>('');
  const [libraryCategory,setLibraryCategory] = useState('all');
  const [librarySearch,setLibrarySearch] = useState('');
  const [libraryPage,setLibraryPage] = useState(1);
@@ -348,7 +348,7 @@ function App(){
 
 
 
- useEffect(()=>{let alive=true;mediaAll().then(entries=>{if(!alive)return;const images:Stimulus[]=[];const sounds:{id:string;name:string;url:string}[]=[];for(const e of entries){const url=URL.createObjectURL(e.blob);fileUrls.current.push(url);if(e.kind==='image')images.push({id:e.id,name:e.name,url,category:e.category||inferCategory(e.name, categories, 'cat')});else sounds.push({id:e.id,name:e.name,url});}setStimuli(images);setAudioLibrary(sounds);setCategories(prev=>Array.from(new Set([...prev,...images.map(i=>i.category)])));setTarget(t=>images.some(i=>i.category===t)?t:images[0]?.category||'cat');setReady(true);setStatus('Media stored locally on this device');}).catch(()=>{setReady(true);setStatus('Unable to open local storage. Do not record data.');});return()=>{alive=false;fileUrls.current.forEach(URL.revokeObjectURL);};},[]);
+ useEffect(()=>{let alive=true;mediaAll().then(entries=>{if(!alive)return;const images:Stimulus[]=[];const sounds:{id:string;name:string;url:string}[]=[];for(const e of entries){const url=URL.createObjectURL(e.blob);fileUrls.current.push(url);if(e.kind==='image')images.push({id:e.id,name:e.name,url,category:e.category||inferCategory(e.name, categories, 'cat')});else sounds.push({id:e.id,name:e.name,url});}setStimuli(images);setAudioLibrary(sounds);setCategories(prev=>Array.from(new Set([...prev,...images.map(i=>i.category)])));setTarget(t=>images.some(i=>i.category===t)?t:images[0]?.category||'');setReady(true);setStatus('Media stored locally on this device');}).catch(()=>{setReady(true);setStatus('Unable to open local storage. Do not record data.');});return()=>{alive=false;fileUrls.current.forEach(URL.revokeObjectURL);};},[]);
 
 
 
@@ -1016,11 +1016,11 @@ function App(){
 
 
 
-   if(!files)return;const added:Stimulus[]=[];
+   if(!files)return;if(!categories.includes(uploadCategory)){setStatus('Create or select a category before importing images');return;}const added:Stimulus[]=[];
 
 
 
-   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[\_-]/g,' ');const category=inferCategory(f.name,categories,uploadCategory);await mediaPut({id,name,kind:'image',blob:f,category});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category});}setStimuli(prev=>[...prev,...added]);setIncludedImageIds(prev=>prev===null?null:[...prev,...added.map(s=>s.id)]);setTarget(prev=>prev||added[0]?.category||'cat');setStatus(`${added.length} image(s) saved locally`);}catch{setStatus('Image import failed: check device storage');}
+   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[\_-]/g,' ');const category=inferCategory(f.name,categories,uploadCategory);await mediaPut({id,name,kind:'image',blob:f,category});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category});}setStimuli(prev=>[...prev,...added]);setIncludedImageIds(prev=>prev===null?null:[...prev,...added.map(s=>s.id)]);setTarget(prev=>prev||added[0]?.category||'');setStatus(`${added.length} image(s) saved locally`);}catch{setStatus('Image import failed: check device storage');}
 
 
 
@@ -1376,7 +1376,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
   </div>
   <p className={'dtt-setup-save-status '+(isProgramSaved?'saved':'unsaved')} role="status" aria-live="polite">{isProgramSaved?'✓ All changes saved':activeProgramId?'● Unsaved changes':'● New program — not saved yet'}</p>
 </div>}
- {page==='setup'&&activeStudent&&<><section className="panel"><h2>Saved programs · {activeStudent.name}</h2><p className="hint">{status}. Programs are stored on this device. Save again after making changes.</p><div className="actions"><select value={selectedProgramId} onChange={e=>{const id=e.target.value;setSelectedProgramId(id);if(id)loadProgram(id);else setActiveProgramId(null);}}><option value="">Choose saved program…</option>{studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="secondary" disabled={!selectedProgramId} onClick={()=>deleteProgram(selectedProgramId)}>Delete program</button></div><div className="dtt-template-import" style={{marginTop:16,paddingTop:14,borderTop:'1px solid #e2e8f0'}}><h3>Load a program from another student</h3><p className="hint">Choose an existing program to create an independent copy for {activeStudent.name}. The original student's sessions and performance data will not be copied.</p><div className="actions"><select aria-label="Program from another student" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose another student's program…</option>{savedPrograms.filter(p=>p.studentId!==studentId).map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={assignTemplate}>Copy and load program</button></div></div><p className="hint">Editing: {activeProgramId?savedPrograms.find(p=>p.id===activeProgramId)?.name||'Current program':'New unsaved program'}</p><p className="hint">Saved sessions: {studentSessions(sessionHistory).length}. <button className="secondary small" onClick={openHistory}>View past trials</button> Session CSV exports are available in Student Trials. Full workspace backup is available in Data Management.</p></section><div className="layout"><section className="panel"><h2>Skill acquisition program</h2><label>Program name<input value={program} onChange={e=>setProgram(e.target.value)}/></label><label>Instruction / target category<select value={target} onChange={e=>setTarget(e.target.value as Category)}>{categories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></label><label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{[2,3,4,6,9].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><h3>Stimulus library</h3><p className="hint">{currentImages.length} of {stimuli.length} images are included in this program. Manage categories, uploads and images on the separate Stimulus Library page.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Stimulus Library →</button></section>
+ {page==='setup'&&activeStudent&&<><section className="panel"><h2>Saved programs · {activeStudent.name}</h2><p className="hint">{status}. Programs are stored on this device. Save again after making changes.</p><div className="actions"><select value={selectedProgramId} onChange={e=>{const id=e.target.value;setSelectedProgramId(id);if(id)loadProgram(id);else setActiveProgramId(null);}}><option value="">Choose saved program…</option>{studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="secondary" disabled={!selectedProgramId} onClick={()=>deleteProgram(selectedProgramId)}>Delete program</button></div><div className="dtt-template-import" style={{marginTop:16,paddingTop:14,borderTop:'1px solid #e2e8f0'}}><h3>Load a program from another student</h3><p className="hint">Choose an existing program to create an independent copy for {activeStudent.name}. The original student's sessions and performance data will not be copied.</p><div className="actions"><select aria-label="Program from another student" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose another student's program…</option>{savedPrograms.filter(p=>p.studentId!==studentId).map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={assignTemplate}>Copy and load program</button></div></div><p className="hint">Editing: {activeProgramId?savedPrograms.find(p=>p.id===activeProgramId)?.name||'Current program':'New unsaved program'}</p><p className="hint">Saved sessions: {studentSessions(sessionHistory).length}. <button className="secondary small" onClick={openHistory}>View past trials</button> Session CSV exports are available in Student Trials. Full workspace backup is available in Data Management.</p></section><div className="layout"><section className="panel"><h2>Skill acquisition program</h2><label>Program name<input value={program} onChange={e=>setProgram(e.target.value)}/></label><label>Instruction / target category<select value={target} onChange={e=>setTarget(e.target.value as Category)}><option value="" disabled>Select a target category…</option>{categories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></label><label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{[2,3,4,6,9].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><h3>Stimulus library</h3><p className="hint">{currentImages.length} of {stimuli.length} images are included in this program. Manage categories, uploads and images on the separate Stimulus Library page.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Stimulus Library →</button></section>
 
 
 
@@ -1430,14 +1430,14 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
        <div style={{fontWeight:700,marginBottom:10}}>Create a new category</div>
        <div style={{display:'flex',flexWrap:'wrap',alignItems:'stretch',gap:8}}>
          <input aria-label="New category name" style={{flex:'1 1 170px',minWidth:0,margin:0,minHeight:44,boxSizing:'border-box'}} value={newCategory} placeholder="e.g., shapes" onChange={e=>setNewCategory(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('create-category-button')?.click();}}}/>
-         <button id="create-category-button" className="secondary" style={{minHeight:44,margin:0,alignSelf:'stretch',whiteSpace:'nowrap'}} disabled={!newCategory.trim()} onClick={()=>{const name=newCategory.trim().toLowerCase();if(!name)return;if(categories.some(c=>c.toLowerCase()===name)){setStatus('Category already exists');return;}setCategories(prev=>[...prev,name]);setUploadCategory(name);setLibraryCategory(name);setLibraryPage(1);setNewCategory('');setStatus('Category created: '+name);}}>+ Create category</button>
+         <button id="create-category-button" className="secondary" style={{minHeight:44,margin:0,alignSelf:'stretch',whiteSpace:'nowrap'}} disabled={!newCategory.trim()} onClick={()=>{const name=newCategory.trim().toLowerCase();if(!name)return;if(categories.some(c=>c.toLowerCase()===name)){setStatus('Category already exists');return;}setCategories(prev=>[...prev,name]);setTarget(prev=>prev||name);setUploadCategory(name);setLibraryCategory(name);setLibraryPage(1);setNewCategory('');setStatus('Category created: '+name);}}>+ Create category</button>
        </div>
      </div>
      <div style={{flex:'1 1 220px',minWidth:0}}>
        <div style={{fontWeight:700,marginBottom:10}}>Import images</div>
        <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}}>
-         <select aria-label="Category for uploaded images" style={{flex:'1 1 120px',minWidth:0,minHeight:44,margin:0,boxSizing:'border-box'}} value={uploadCategory} onChange={e=>setUploadCategory(e.target.value)}>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
-         <label className="upload" style={{margin:0,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}>+ Upload images<input hidden multiple type="file" accept="image/*" onChange={e=>{void uploadImages(e.target.files);e.target.value='';}}/></label>
+         <select aria-label="Category for uploaded images" style={{flex:'1 1 120px',minWidth:0,minHeight:44,margin:0,boxSizing:'border-box'}} disabled={!categories.length} value={uploadCategory} onChange={e=>setUploadCategory(e.target.value)}><option value="" disabled>{categories.length?'Select a category…':'Create a category first'}</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
+         <label className="upload" style={{margin:0,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box'}}>+ Upload images<input hidden multiple disabled={!ready||!categories.includes(uploadCategory)} type="file" accept="image/*" onChange={e=>{void uploadImages(e.target.files);e.target.value='';}}/></label>
        </div>
      </div>
    </div>
