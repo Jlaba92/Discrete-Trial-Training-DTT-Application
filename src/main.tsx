@@ -420,14 +420,14 @@ function App(){
  };
  const addStudent=()=>{
    const name=studentName.trim();if(!name)return;
-   if(students.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('A student with that name already exists.');return;}
+   if(students.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('A student with that learner ID already exists.');return;}
    const id=uid();setStudents(prev=>[...prev,{id,name}]);setStudentName('');selectStudent(id);
  };
  const beginEditStudent=(st:Student)=>{setEditingStudentId(st.id);setEditingStudentName(st.name);};
  const saveStudentName=(id:string)=>{
    const name=editingStudentName.trim();
-   if(!name){alert('Enter a student name or alias.');return;}
-   if(students.some(st=>st.id!==id&&st.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){alert('A student with that name already exists.');return;}
+   if(!name){alert('Enter a non-identifying learner ID.');return;}
+   if(students.some(st=>st.id!==id&&st.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){alert('A student with that learner ID already exists.');return;}
    setStudents(prev=>prev.map(st=>st.id===id?{...st,name}:st));
    setEditingStudentId(null);setEditingStudentName('');
  };
@@ -1360,10 +1360,10 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 </nav>
  {page==='students'&&<section className="panel">
   <h2>Student profiles</h2>
-  <p className="hint">Select a student before starting trials. Student-specific programs, session history and graphs stay separate. The stimulus library is shared. Use aliases rather than identifying names.</p>
-  <div className="actions"><input aria-label="Student alias" placeholder="Student alias (e.g., Student A)" value={studentName} onChange={e=>setStudentName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addStudent();}}/><button className="primary" onClick={addStudent} disabled={!studentName.trim()}>+ Add student</button></div>
-  <div className="table-wrap"><table><thead><tr><th>Student</th><th>Programs</th><th>Sessions</th><th>Workspace</th><th>Manage profile</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{editingStudentId===st.id?<input aria-label={`New name for ${st.name}`} value={editingStudentName} onChange={e=>setEditingStudentName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveStudentName(st.id);if(e.key==='Escape'){setEditingStudentId(null);setEditingStudentName('');}}}/>:<>{st.name}{studentId===st.id?' ✓':''}</>}</td><td>{savedPrograms.filter(p=>p.studentId===st.id).length}</td><td>{sessionHistory.filter(x=>x.studentId===st.id).length}</td><td><button className={studentId===st.id?'primary small':'secondary small'} onClick={()=>selectStudent(st.id)}>{studentId===st.id?'Open workspace':'Select student →'}</button></td><td><div className="actions" style={{flexWrap:'wrap',gap:6}}>{editingStudentId===st.id?<><button className="primary small" type="button" onClick={()=>saveStudentName(st.id)} disabled={!editingStudentName.trim()}>Save name</button><button className="secondary small" type="button" onClick={()=>{setEditingStudentId(null);setEditingStudentName('');}}>Cancel</button></>:<button className="secondary small" type="button" onClick={()=>beginEditStudent(st)}>Edit name</button>}<button className="secondary small" type="button" onClick={()=>deleteStudent(st)} style={{color:'#b91c1c',borderColor:'#fecaca'}}>Delete</button></div></td></tr>)}</tbody></table></div>
-  {!students.length&&<p className="hint">Create your first student alias to begin. Existing programs and sessions are kept as unassigned legacy records and are not automatically attributed to a student.</p>}
+  <p className="hint">Select a student before starting trials. Student-specific programs, session history and graphs stay separate. The stimulus library is shared. Use a randomly assigned learner ID. Do not enter names, initials, birth dates, medical record numbers, or other identifying information.</p>
+  <div className="actions"><input aria-label="Non-identifying learner ID" placeholder="Non-identifying learner ID (e.g., L-0042)" value={studentName} onChange={e=>setStudentName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addStudent();}}/><button className="primary" onClick={addStudent} disabled={!studentName.trim()}>+ Add student</button></div>
+  <div className="table-wrap"><table><thead><tr><th>Student</th><th>Programs</th><th>Sessions</th><th>Workspace</th><th>Manage profile</th></tr></thead><tbody>{students.map(st=><tr key={st.id}><td>{editingStudentId===st.id?<input aria-label="New non-identifying learner ID" value={editingStudentName} onChange={e=>setEditingStudentName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveStudentName(st.id);if(e.key==='Escape'){setEditingStudentId(null);setEditingStudentName('');}}}/>:<>{st.name}{studentId===st.id?' ✓':''}</>}</td><td>{savedPrograms.filter(p=>p.studentId===st.id).length}</td><td>{sessionHistory.filter(x=>x.studentId===st.id).length}</td><td><button className={studentId===st.id?'primary small':'secondary small'} onClick={()=>selectStudent(st.id)}>{studentId===st.id?'Open workspace':'Select student →'}</button></td><td><div className="actions" style={{flexWrap:'wrap',gap:6}}>{editingStudentId===st.id?<><button className="primary small" type="button" onClick={()=>saveStudentName(st.id)} disabled={!editingStudentName.trim()}>Save ID</button><button className="secondary small" type="button" onClick={()=>{setEditingStudentId(null);setEditingStudentName('');}}>Cancel</button></>:<button className="secondary small" type="button" onClick={()=>beginEditStudent(st)}>Edit ID</button>}<button className="secondary small" type="button" onClick={()=>deleteStudent(st)} style={{color:'#b91c1c',borderColor:'#fecaca'}}>Delete</button></div></td></tr>)}</tbody></table></div>
+  {!students.length&&<p className="hint">Create your first non-identifying learner ID to begin. Existing programs and sessions are kept as unassigned legacy records and are not automatically attributed to a student.</p>}
   {activeStudent&&<><h3>Assign a program template to {activeStudent.name}</h3><p className="hint">Creates an independent copy of the program for this student. You can use any existing program as a template; past sessions are never copied.</p><div className="actions"><select value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose a template…</option>{savedPrograms.filter(p=>p.studentId!==studentId).map(p=><option key={p.id} value={p.id}>{p.name}{p.studentId?' (student template)':' (legacy template)'}</option>)}</select><button className="secondary" disabled={!templateProgramId} onClick={assignTemplate}>Assign copy</button></div></>}
   {savedPrograms.some(p=>!p.studentId)||sessionHistory.some(x=>!x.studentId)?<p className="hint">Legacy data preserved: {savedPrograms.filter(p=>!p.studentId).length} unassigned program(s), {sessionHistory.filter(x=>!x.studentId).length} unassigned session(s). Assign program copies above; legacy sessions remain unassigned to avoid misattribution.</p>:null}
  </section>}
@@ -1411,7 +1411,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 
  {page==='data'&&<section className="panel" aria-label="Data backup and restore">
   <h2>Data management</h2>
-  <p className="hint">Download a complete backup of student profiles, saved programs, sessions, categories, images and audio. Backups are <strong>not encrypted</strong>; keep them in an approved, secure location. Do not include identifying student information unless your organization permits it.</p>
+  <p className="hint">Download a complete backup of student profiles, saved programs, sessions, categories, images and audio. Backups are <strong>not encrypted</strong>; keep them in an approved, secure location. Do not include identifying learner information.</p>
   <div className="actions">
     <button className="primary" disabled={backupBusy||!ready} onClick={()=>{void exportWorkspace();}}>{backupBusy?'Working…':'↓ Export full backup'}</button>
     <button className="secondary" disabled={backupBusy||!ready} onClick={()=>restoreInputRef.current?.click()}>↑ Restore backup</button>
@@ -1429,7 +1429,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
      <div style={{flex:'1 1 270px',minWidth:0}}>
        <div style={{fontWeight:700,marginBottom:10}}>Create a new category</div>
        <div style={{display:'flex',flexWrap:'wrap',alignItems:'stretch',gap:8}}>
-         <input aria-label="New category name" style={{flex:'1 1 170px',minWidth:0,margin:0,minHeight:44,boxSizing:'border-box'}} value={newCategory} placeholder="e.g., snakes" onChange={e=>setNewCategory(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('create-category-button')?.click();}}}/>
+         <input aria-label="New category name" style={{flex:'1 1 170px',minWidth:0,margin:0,minHeight:44,boxSizing:'border-box'}} value={newCategory} placeholder="e.g., shapes" onChange={e=>setNewCategory(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('create-category-button')?.click();}}}/>
          <button id="create-category-button" className="secondary" style={{minHeight:44,margin:0,alignSelf:'stretch',whiteSpace:'nowrap'}} disabled={!newCategory.trim()} onClick={()=>{const name=newCategory.trim().toLowerCase();if(!name)return;if(categories.some(c=>c.toLowerCase()===name)){setStatus('Category already exists');return;}setCategories(prev=>[...prev,name]);setUploadCategory(name);setLibraryCategory(name);setLibraryPage(1);setNewCategory('');setStatus('Category created: '+name);}}>+ Create category</button>
        </div>
      </div>
@@ -1690,4 +1690,32 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 
 
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+const PRIVACY_NOTICE_KEY = 'trialtechlearning.privacyAcknowledgment.v1';
+
+function PrivacyGate(){
+ const [accepted,setAccepted]=useState(()=>{
+   try{return localStorage.getItem(PRIVACY_NOTICE_KEY)==='accepted';}catch{return false;}
+ });
+ const [checked,setChecked]=useState(false);
+ if(accepted)return <App/>;
+ return <main style={{maxWidth:760}}>
+   <section className="panel" aria-labelledby="privacy-title">
+     <p className="eyebrow">TRIALTECHLEARNING</p>
+     <h1 id="privacy-title">Privacy and Confidentiality Agreement</h1>
+     <p>TrialTechLearning is an educational and skill acquisition tool. It is not represented as HIPAA- or FERPA-compliant and is not intended to serve as an official clinical or educational record system.</p>
+     <p>Do not enter, upload, import, or share personally identifiable information (PII), protected health information (PHI), or other information that could reasonably identify a learner.</p>
+     <ul style={{lineHeight:1.6}}>
+       <li>Use randomly assigned, non-identifying learner IDs instead of names or initials.</li>
+       <li>Do not include birth dates, identifying service dates, addresses, record numbers, or identifiable photographs or recordings.</li>
+       <li>Keep devices and exported backups secure. Backups are not encrypted by this application.</li>
+       <li>Follow applicable privacy laws, professional ethics, and organizational policies, including HIPAA and FERPA where applicable.</li>
+     </ul>
+     <p>Application records are designed to be stored locally. Local storage and learner IDs alone do not guarantee de-identification or regulatory compliance. Hosting providers may process ordinary connection metadata.</p>
+     <p>Do not use the application if you cannot meet these requirements.</p>
+     <label className="check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>I have read and understand this notice and agree not to enter or upload identifying learner information.</label>
+     <button className="primary full" disabled={!checked} onClick={()=>{if(!checked)return;try{localStorage.setItem(PRIVACY_NOTICE_KEY,'accepted');}catch{/* Require acknowledgment again on next load if storage is unavailable. */}setAccepted(true);}}>I agree — Continue to TrialTechLearning</button>
+   </section>
+ </main>;
+}
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><PrivacyGate/></React.StrictMode>);
