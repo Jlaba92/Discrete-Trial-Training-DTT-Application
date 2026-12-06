@@ -1,977 +1,2776 @@
-[
-  {
-    "id": "builtin-circle-red-1",
-    "name": "Red circle \u2014 size 1",
-    "path": "circle-red-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Red",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-circle-red-2",
-    "name": "Red circle \u2014 size 2",
-    "path": "circle-red-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Red",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-circle-red-3",
-    "name": "Red circle \u2014 size 3",
-    "path": "circle-red-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Red",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-circle-red-4",
-    "name": "Red circle \u2014 size 4",
-    "path": "circle-red-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Red",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-circle-red-5",
-    "name": "Red circle \u2014 size 5",
-    "path": "circle-red-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Red",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-circle-green-1",
-    "name": "Green circle \u2014 size 1",
-    "path": "circle-green-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Green",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-circle-green-2",
-    "name": "Green circle \u2014 size 2",
-    "path": "circle-green-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Green",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-circle-green-3",
-    "name": "Green circle \u2014 size 3",
-    "path": "circle-green-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Green",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-circle-green-4",
-    "name": "Green circle \u2014 size 4",
-    "path": "circle-green-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Green",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-circle-green-5",
-    "name": "Green circle \u2014 size 5",
-    "path": "circle-green-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Green",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-circle-blue-1",
-    "name": "Blue circle \u2014 size 1",
-    "path": "circle-blue-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Blue",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-circle-blue-2",
-    "name": "Blue circle \u2014 size 2",
-    "path": "circle-blue-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Blue",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-circle-blue-3",
-    "name": "Blue circle \u2014 size 3",
-    "path": "circle-blue-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Blue",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-circle-blue-4",
-    "name": "Blue circle \u2014 size 4",
-    "path": "circle-blue-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Blue",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-circle-blue-5",
-    "name": "Blue circle \u2014 size 5",
-    "path": "circle-blue-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Blue",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-circle-black-1",
-    "name": "Black circle \u2014 size 1",
-    "path": "circle-black-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Black",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-circle-black-2",
-    "name": "Black circle \u2014 size 2",
-    "path": "circle-black-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Black",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-circle-black-3",
-    "name": "Black circle \u2014 size 3",
-    "path": "circle-black-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Black",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-circle-black-4",
-    "name": "Black circle \u2014 size 4",
-    "path": "circle-black-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Black",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-circle-black-5",
-    "name": "Black circle \u2014 size 5",
-    "path": "circle-black-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "Black",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-circle-white-1",
-    "name": "White circle \u2014 size 1",
-    "path": "circle-white-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "White",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-circle-white-2",
-    "name": "White circle \u2014 size 2",
-    "path": "circle-white-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "White",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-circle-white-3",
-    "name": "White circle \u2014 size 3",
-    "path": "circle-white-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "White",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-circle-white-4",
-    "name": "White circle \u2014 size 4",
-    "path": "circle-white-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "White",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-circle-white-5",
-    "name": "White circle \u2014 size 5",
-    "path": "circle-white-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Circle",
-      "White",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-square-red-1",
-    "name": "Red square \u2014 size 1",
-    "path": "square-red-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Red",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-square-red-2",
-    "name": "Red square \u2014 size 2",
-    "path": "square-red-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Red",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-square-red-3",
-    "name": "Red square \u2014 size 3",
-    "path": "square-red-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Red",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-square-red-4",
-    "name": "Red square \u2014 size 4",
-    "path": "square-red-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Red",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-square-red-5",
-    "name": "Red square \u2014 size 5",
-    "path": "square-red-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Red",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-square-green-1",
-    "name": "Green square \u2014 size 1",
-    "path": "square-green-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Green",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-square-green-2",
-    "name": "Green square \u2014 size 2",
-    "path": "square-green-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Green",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-square-green-3",
-    "name": "Green square \u2014 size 3",
-    "path": "square-green-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Green",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-square-green-4",
-    "name": "Green square \u2014 size 4",
-    "path": "square-green-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Green",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-square-green-5",
-    "name": "Green square \u2014 size 5",
-    "path": "square-green-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Green",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-square-blue-1",
-    "name": "Blue square \u2014 size 1",
-    "path": "square-blue-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Blue",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-square-blue-2",
-    "name": "Blue square \u2014 size 2",
-    "path": "square-blue-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Blue",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-square-blue-3",
-    "name": "Blue square \u2014 size 3",
-    "path": "square-blue-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Blue",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-square-blue-4",
-    "name": "Blue square \u2014 size 4",
-    "path": "square-blue-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Blue",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-square-blue-5",
-    "name": "Blue square \u2014 size 5",
-    "path": "square-blue-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Blue",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-square-black-1",
-    "name": "Black square \u2014 size 1",
-    "path": "square-black-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Black",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-square-black-2",
-    "name": "Black square \u2014 size 2",
-    "path": "square-black-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Black",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-square-black-3",
-    "name": "Black square \u2014 size 3",
-    "path": "square-black-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Black",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-square-black-4",
-    "name": "Black square \u2014 size 4",
-    "path": "square-black-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Black",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-square-black-5",
-    "name": "Black square \u2014 size 5",
-    "path": "square-black-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "Black",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-square-white-1",
-    "name": "White square \u2014 size 1",
-    "path": "square-white-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "White",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-square-white-2",
-    "name": "White square \u2014 size 2",
-    "path": "square-white-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "White",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-square-white-3",
-    "name": "White square \u2014 size 3",
-    "path": "square-white-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "White",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-square-white-4",
-    "name": "White square \u2014 size 4",
-    "path": "square-white-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "White",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-square-white-5",
-    "name": "White square \u2014 size 5",
-    "path": "square-white-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Square",
-      "White",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-triangle-red-1",
-    "name": "Red triangle \u2014 size 1",
-    "path": "triangle-red-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Red",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-triangle-red-2",
-    "name": "Red triangle \u2014 size 2",
-    "path": "triangle-red-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Red",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-triangle-red-3",
-    "name": "Red triangle \u2014 size 3",
-    "path": "triangle-red-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Red",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-triangle-red-4",
-    "name": "Red triangle \u2014 size 4",
-    "path": "triangle-red-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Red",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-triangle-red-5",
-    "name": "Red triangle \u2014 size 5",
-    "path": "triangle-red-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Red",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-triangle-green-1",
-    "name": "Green triangle \u2014 size 1",
-    "path": "triangle-green-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Green",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-triangle-green-2",
-    "name": "Green triangle \u2014 size 2",
-    "path": "triangle-green-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Green",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-triangle-green-3",
-    "name": "Green triangle \u2014 size 3",
-    "path": "triangle-green-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Green",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-triangle-green-4",
-    "name": "Green triangle \u2014 size 4",
-    "path": "triangle-green-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Green",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-triangle-green-5",
-    "name": "Green triangle \u2014 size 5",
-    "path": "triangle-green-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Green",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-triangle-blue-1",
-    "name": "Blue triangle \u2014 size 1",
-    "path": "triangle-blue-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Blue",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-triangle-blue-2",
-    "name": "Blue triangle \u2014 size 2",
-    "path": "triangle-blue-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Blue",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-triangle-blue-3",
-    "name": "Blue triangle \u2014 size 3",
-    "path": "triangle-blue-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Blue",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-triangle-blue-4",
-    "name": "Blue triangle \u2014 size 4",
-    "path": "triangle-blue-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Blue",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-triangle-blue-5",
-    "name": "Blue triangle \u2014 size 5",
-    "path": "triangle-blue-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Blue",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-triangle-black-1",
-    "name": "Black triangle \u2014 size 1",
-    "path": "triangle-black-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Black",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-triangle-black-2",
-    "name": "Black triangle \u2014 size 2",
-    "path": "triangle-black-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Black",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-triangle-black-3",
-    "name": "Black triangle \u2014 size 3",
-    "path": "triangle-black-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Black",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-triangle-black-4",
-    "name": "Black triangle \u2014 size 4",
-    "path": "triangle-black-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Black",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-triangle-black-5",
-    "name": "Black triangle \u2014 size 5",
-    "path": "triangle-black-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "Black",
-      "Size 5"
-    ]
-  },
-  {
-    "id": "builtin-triangle-white-1",
-    "name": "White triangle \u2014 size 1",
-    "path": "triangle-white-1.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "White",
-      "Size 1"
-    ]
-  },
-  {
-    "id": "builtin-triangle-white-2",
-    "name": "White triangle \u2014 size 2",
-    "path": "triangle-white-2.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "White",
-      "Size 2"
-    ]
-  },
-  {
-    "id": "builtin-triangle-white-3",
-    "name": "White triangle \u2014 size 3",
-    "path": "triangle-white-3.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "White",
-      "Size 3"
-    ]
-  },
-  {
-    "id": "builtin-triangle-white-4",
-    "name": "White triangle \u2014 size 4",
-    "path": "triangle-white-4.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "White",
-      "Size 4"
-    ]
-  },
-  {
-    "id": "builtin-triangle-white-5",
-    "name": "White triangle \u2014 size 5",
-    "path": "triangle-white-5.png",
-    "categories": [
-      "Shapes and Colors"
-    ],
-    "tags": [
-      "Triangle",
-      "White",
-      "Size 5"
-    ]
-  }
+﻿[
+    {
+        "id":  "builtin-circle-red-1",
+        "name":  "Red circle — size 1",
+        "path":  "circle-red-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Red",
+                     "Size 1",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 1",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-red-2",
+        "name":  "Red circle — size 2",
+        "path":  "circle-red-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Red",
+                     "Size 2",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 2",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-red-3",
+        "name":  "Red circle — size 3",
+        "path":  "circle-red-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Red",
+                     "Size 3",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 3",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-red-4",
+        "name":  "Red circle — size 4",
+        "path":  "circle-red-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Red",
+                     "Size 4",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 4",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-red-5",
+        "name":  "Red circle — size 5",
+        "path":  "circle-red-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Red",
+                     "Size 5",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 5",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-green-1",
+        "name":  "Green circle — size 1",
+        "path":  "circle-green-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Green",
+                     "Size 1",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 1",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-green-2",
+        "name":  "Green circle — size 2",
+        "path":  "circle-green-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Green",
+                     "Size 2",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 2",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-green-3",
+        "name":  "Green circle — size 3",
+        "path":  "circle-green-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Green",
+                     "Size 3",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 3",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-green-4",
+        "name":  "Green circle — size 4",
+        "path":  "circle-green-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Green",
+                     "Size 4",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 4",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-green-5",
+        "name":  "Green circle — size 5",
+        "path":  "circle-green-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Green",
+                     "Size 5",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 5",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-blue-1",
+        "name":  "Blue circle — size 1",
+        "path":  "circle-blue-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Blue",
+                     "Size 1",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 1",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-blue-2",
+        "name":  "Blue circle — size 2",
+        "path":  "circle-blue-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Blue",
+                     "Size 2",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 2",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-blue-3",
+        "name":  "Blue circle — size 3",
+        "path":  "circle-blue-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Blue",
+                     "Size 3",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 3",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-blue-4",
+        "name":  "Blue circle — size 4",
+        "path":  "circle-blue-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Blue",
+                     "Size 4",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 4",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-blue-5",
+        "name":  "Blue circle — size 5",
+        "path":  "circle-blue-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Blue",
+                     "Size 5",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 5",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-black-1",
+        "name":  "Black circle — size 1",
+        "path":  "circle-black-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Black",
+                     "Size 1",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 1",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-black-2",
+        "name":  "Black circle — size 2",
+        "path":  "circle-black-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Black",
+                     "Size 2",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 2",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-black-3",
+        "name":  "Black circle — size 3",
+        "path":  "circle-black-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Black",
+                     "Size 3",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 3",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-black-4",
+        "name":  "Black circle — size 4",
+        "path":  "circle-black-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Black",
+                     "Size 4",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 4",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-black-5",
+        "name":  "Black circle — size 5",
+        "path":  "circle-black-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "Black",
+                     "Size 5",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 5",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-white-1",
+        "name":  "White circle — size 1",
+        "path":  "circle-white-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "White",
+                     "Size 1",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 1",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-white-2",
+        "name":  "White circle — size 2",
+        "path":  "circle-white-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "White",
+                     "Size 2",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 2",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-white-3",
+        "name":  "White circle — size 3",
+        "path":  "circle-white-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "White",
+                     "Size 3",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 3",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-white-4",
+        "name":  "White circle — size 4",
+        "path":  "circle-white-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "White",
+                     "Size 4",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 4",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-circle-white-5",
+        "name":  "White circle — size 5",
+        "path":  "circle-white-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Circle",
+                     "White",
+                     "Size 5",
+                     "Round",
+                     "No corners",
+                     "Curved outline",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 5",
+                         "Round",
+                         "No corners",
+                         "Curved outline"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Circle"
+                    ]
+    },
+    {
+        "id":  "builtin-square-red-1",
+        "name":  "Red square — size 1",
+        "path":  "square-red-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Red",
+                     "Size 1",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 1",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-red-2",
+        "name":  "Red square — size 2",
+        "path":  "square-red-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Red",
+                     "Size 2",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 2",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-red-3",
+        "name":  "Red square — size 3",
+        "path":  "square-red-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Red",
+                     "Size 3",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 3",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-red-4",
+        "name":  "Red square — size 4",
+        "path":  "square-red-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Red",
+                     "Size 4",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 4",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-red-5",
+        "name":  "Red square — size 5",
+        "path":  "square-red-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Red",
+                     "Size 5",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 5",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-green-1",
+        "name":  "Green square — size 1",
+        "path":  "square-green-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Green",
+                     "Size 1",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 1",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-green-2",
+        "name":  "Green square — size 2",
+        "path":  "square-green-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Green",
+                     "Size 2",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 2",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-green-3",
+        "name":  "Green square — size 3",
+        "path":  "square-green-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Green",
+                     "Size 3",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 3",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-green-4",
+        "name":  "Green square — size 4",
+        "path":  "square-green-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Green",
+                     "Size 4",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 4",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-green-5",
+        "name":  "Green square — size 5",
+        "path":  "square-green-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Green",
+                     "Size 5",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 5",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-blue-1",
+        "name":  "Blue square — size 1",
+        "path":  "square-blue-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Blue",
+                     "Size 1",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 1",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-blue-2",
+        "name":  "Blue square — size 2",
+        "path":  "square-blue-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Blue",
+                     "Size 2",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 2",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-blue-3",
+        "name":  "Blue square — size 3",
+        "path":  "square-blue-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Blue",
+                     "Size 3",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 3",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-blue-4",
+        "name":  "Blue square — size 4",
+        "path":  "square-blue-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Blue",
+                     "Size 4",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 4",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-blue-5",
+        "name":  "Blue square — size 5",
+        "path":  "square-blue-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Blue",
+                     "Size 5",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 5",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-black-1",
+        "name":  "Black square — size 1",
+        "path":  "square-black-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Black",
+                     "Size 1",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 1",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-black-2",
+        "name":  "Black square — size 2",
+        "path":  "square-black-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Black",
+                     "Size 2",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 2",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-black-3",
+        "name":  "Black square — size 3",
+        "path":  "square-black-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Black",
+                     "Size 3",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 3",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-black-4",
+        "name":  "Black square — size 4",
+        "path":  "square-black-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Black",
+                     "Size 4",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 4",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-black-5",
+        "name":  "Black square — size 5",
+        "path":  "square-black-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "Black",
+                     "Size 5",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 5",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-white-1",
+        "name":  "White square — size 1",
+        "path":  "square-white-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "White",
+                     "Size 1",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 1",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-white-2",
+        "name":  "White square — size 2",
+        "path":  "square-white-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "White",
+                     "Size 2",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 2",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-white-3",
+        "name":  "White square — size 3",
+        "path":  "square-white-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "White",
+                     "Size 3",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 3",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-white-4",
+        "name":  "White square — size 4",
+        "path":  "square-white-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "White",
+                     "Size 4",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 4",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-square-white-5",
+        "name":  "White square — size 5",
+        "path":  "square-white-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Square",
+                     "White",
+                     "Size 5",
+                     "Four sides",
+                     "Four corners",
+                     "Equal sides",
+                     "Right angles",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 5",
+                         "Four sides",
+                         "Four corners",
+                         "Equal sides",
+                         "Right angles",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Square"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-red-1",
+        "name":  "Red triangle — size 1",
+        "path":  "triangle-red-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Red",
+                     "Size 1",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 1",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-red-2",
+        "name":  "Red triangle — size 2",
+        "path":  "triangle-red-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Red",
+                     "Size 2",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 2",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-red-3",
+        "name":  "Red triangle — size 3",
+        "path":  "triangle-red-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Red",
+                     "Size 3",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 3",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-red-4",
+        "name":  "Red triangle — size 4",
+        "path":  "triangle-red-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Red",
+                     "Size 4",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 4",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-red-5",
+        "name":  "Red triangle — size 5",
+        "path":  "triangle-red-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Red",
+                     "Size 5",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Red",
+                         "Size 5",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-green-1",
+        "name":  "Green triangle — size 1",
+        "path":  "triangle-green-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Green",
+                     "Size 1",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 1",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-green-2",
+        "name":  "Green triangle — size 2",
+        "path":  "triangle-green-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Green",
+                     "Size 2",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 2",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-green-3",
+        "name":  "Green triangle — size 3",
+        "path":  "triangle-green-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Green",
+                     "Size 3",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 3",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-green-4",
+        "name":  "Green triangle — size 4",
+        "path":  "triangle-green-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Green",
+                     "Size 4",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 4",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-green-5",
+        "name":  "Green triangle — size 5",
+        "path":  "triangle-green-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Green",
+                     "Size 5",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Green",
+                         "Size 5",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-blue-1",
+        "name":  "Blue triangle — size 1",
+        "path":  "triangle-blue-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Blue",
+                     "Size 1",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 1",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-blue-2",
+        "name":  "Blue triangle — size 2",
+        "path":  "triangle-blue-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Blue",
+                     "Size 2",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 2",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-blue-3",
+        "name":  "Blue triangle — size 3",
+        "path":  "triangle-blue-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Blue",
+                     "Size 3",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 3",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-blue-4",
+        "name":  "Blue triangle — size 4",
+        "path":  "triangle-blue-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Blue",
+                     "Size 4",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 4",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-blue-5",
+        "name":  "Blue triangle — size 5",
+        "path":  "triangle-blue-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Blue",
+                     "Size 5",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Blue",
+                         "Size 5",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-black-1",
+        "name":  "Black triangle — size 1",
+        "path":  "triangle-black-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Black",
+                     "Size 1",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 1",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-black-2",
+        "name":  "Black triangle — size 2",
+        "path":  "triangle-black-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Black",
+                     "Size 2",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 2",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-black-3",
+        "name":  "Black triangle — size 3",
+        "path":  "triangle-black-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Black",
+                     "Size 3",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 3",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-black-4",
+        "name":  "Black triangle — size 4",
+        "path":  "triangle-black-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Black",
+                     "Size 4",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 4",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-black-5",
+        "name":  "Black triangle — size 5",
+        "path":  "triangle-black-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "Black",
+                     "Size 5",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "Black",
+                         "Size 5",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-white-1",
+        "name":  "White triangle — size 1",
+        "path":  "triangle-white-1.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "White",
+                     "Size 1",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 1",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-white-2",
+        "name":  "White triangle — size 2",
+        "path":  "triangle-white-2.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "White",
+                     "Size 2",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 2",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-white-3",
+        "name":  "White triangle — size 3",
+        "path":  "triangle-white-3.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "White",
+                     "Size 3",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 3",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-white-4",
+        "name":  "White triangle — size 4",
+        "path":  "triangle-white-4.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "White",
+                     "Size 4",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 4",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-triangle-white-5",
+        "name":  "White triangle — size 5",
+        "path":  "triangle-white-5.png",
+        "categories":  [
+                           "Shapes and Colors"
+                       ],
+        "tags":  [
+                     "Triangle",
+                     "White",
+                     "Size 5",
+                     "Three sides",
+                     "Three corners",
+                     "Straight sides",
+                     "Shape",
+                     "Geometric shape"
+                 ],
+        "features":  [
+                         "White",
+                         "Size 5",
+                         "Three sides",
+                         "Three corners",
+                         "Straight sides"
+                     ],
+        "functions":  [
+
+                      ],
+        "classes":  [
+                        "Shape",
+                        "Geometric shape",
+                        "Triangle"
+                    ]
+    },
+    {
+        "id":  "builtin-dog-black-7",
+        "name":  "Black dog",
+        "path":  "animals/dogs/dog_black_size_7.png",
+        "categories":  [
+                           "Animals",
+                           "Dogs"
+                       ],
+        "tags":  [
+                     "Black",
+                     "Fur",
+                     "Eyes",
+                     "Ears",
+                     "Nose",
+                     "Mouth",
+                     "Standing",
+                     "Paws",
+                     "Legs",
+                     "Pointed ears",
+                     "Barks",
+                     "Walks",
+                     "Runs",
+                     "Eats",
+                     "Drinks",
+                     "Sleeps",
+                     "Plays",
+                     "Wags tail",
+                     "Animal",
+                     "Mammal",
+                     "Dog",
+                     "Pet",
+                     "Domestic animal",
+                     "Schipperke"
+                 ],
+        "features":  [
+                         "Black",
+                         "Fur",
+                         "Eyes",
+                         "Ears",
+                         "Nose",
+                         "Mouth",
+                         "Standing",
+                         "Paws",
+                         "Legs",
+                         "Pointed ears"
+                     ],
+        "functions":  [
+                          "Barks",
+                          "Walks",
+                          "Runs",
+                          "Eats",
+                          "Drinks",
+                          "Sleeps",
+                          "Plays",
+                          "Wags tail"
+                      ],
+        "classes":  [
+                        "Animal",
+                        "Mammal",
+                        "Dog",
+                        "Pet",
+                        "Domestic animal",
+                        "Schipperke"
+                    ]
+    },
+    {
+        "id":  "builtin-dog-brown-7",
+        "name":  "Brown dog",
+        "path":  "animals/dogs/dog_brown_size_7.png",
+        "categories":  [
+                           "Animals",
+                           "Dogs"
+                       ],
+        "tags":  [
+                     "Brown",
+                     "Fur",
+                     "Eyes",
+                     "Ears",
+                     "Nose",
+                     "Mouth",
+                     "Sitting",
+                     "Floppy ears",
+                     "Collar",
+                     "Barks",
+                     "Walks",
+                     "Runs",
+                     "Eats",
+                     "Drinks",
+                     "Sleeps",
+                     "Plays",
+                     "Wags tail",
+                     "Animal",
+                     "Mammal",
+                     "Dog",
+                     "Pet",
+                     "Domestic animal",
+                     "Labrador Retriever"
+                 ],
+        "features":  [
+                         "Brown",
+                         "Fur",
+                         "Eyes",
+                         "Ears",
+                         "Nose",
+                         "Mouth",
+                         "Sitting",
+                         "Floppy ears",
+                         "Collar"
+                     ],
+        "functions":  [
+                          "Barks",
+                          "Walks",
+                          "Runs",
+                          "Eats",
+                          "Drinks",
+                          "Sleeps",
+                          "Plays",
+                          "Wags tail"
+                      ],
+        "classes":  [
+                        "Animal",
+                        "Mammal",
+                        "Dog",
+                        "Pet",
+                        "Domestic animal",
+                        "Labrador Retriever"
+                    ]
+    },
+    {
+        "id":  "builtin-dog-white-7",
+        "name":  "White dog",
+        "path":  "animals/dogs/dog_white_size_7.png",
+        "categories":  [
+                           "Animals",
+                           "Dogs"
+                       ],
+        "tags":  [
+                     "White",
+                     "Fur",
+                     "Eyes",
+                     "Ears",
+                     "Nose",
+                     "Mouth",
+                     "Standing",
+                     "Paws",
+                     "Legs",
+                     "Tail",
+                     "Pointed ears",
+                     "Fluffy fur",
+                     "Tongue",
+                     "Barks",
+                     "Walks",
+                     "Runs",
+                     "Eats",
+                     "Drinks",
+                     "Sleeps",
+                     "Plays",
+                     "Wags tail",
+                     "Animal",
+                     "Mammal",
+                     "Dog",
+                     "Pet",
+                     "Domestic animal",
+                     "Samoyed"
+                 ],
+        "features":  [
+                         "White",
+                         "Fur",
+                         "Eyes",
+                         "Ears",
+                         "Nose",
+                         "Mouth",
+                         "Standing",
+                         "Paws",
+                         "Legs",
+                         "Tail",
+                         "Pointed ears",
+                         "Fluffy fur",
+                         "Tongue"
+                     ],
+        "functions":  [
+                          "Barks",
+                          "Walks",
+                          "Runs",
+                          "Eats",
+                          "Drinks",
+                          "Sleeps",
+                          "Plays",
+                          "Wags tail"
+                      ],
+        "classes":  [
+                        "Animal",
+                        "Mammal",
+                        "Dog",
+                        "Pet",
+                        "Domestic animal",
+                        "Samoyed"
+                    ]
+    }
 ]
