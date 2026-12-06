@@ -1,4 +1,4 @@
-name: Deploy TrialTechLearning
+﻿name: Deploy TrialTech
 
 on:
   push:
@@ -55,3 +55,4 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+
