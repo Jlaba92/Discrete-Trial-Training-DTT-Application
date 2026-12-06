@@ -17,7 +17,7 @@ import BranchedMenu from './BranchedMenu';
 
 
 
-type AppIconName = 'clipboard'|'users'|'images'|'trials'|'chart'|'database'|'save'|'copy'|'play';
+type AppIconName = 'clipboard'|'users'|'images'|'trials'|'chart'|'database'|'save'|'copy'|'play'|'info';
 function AppIcon({name,size=19}:{name:AppIconName;size?:number}){
  const common={width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round' as const,strokeLinejoin:'round' as const,'aria-hidden':true as const,style:{flexShrink:0}};
  const shapes:Record<AppIconName,React.ReactNode>={
@@ -29,7 +29,8 @@ function AppIcon({name,size=19}:{name:AppIconName;size?:number}){
  database:<><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></>,
  save:<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></>,
  copy:<><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M14 11v6M11 14h6"/></>,
- play:<path d="m8 5 11 7-11 7V5Z"/>
+ play:<path d="m8 5 11 7-11 7V5Z"/>,
+ info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></>
  };
  return <svg {...common}>{shapes[name]}</svg>;
 }
@@ -165,11 +166,27 @@ const mix = <T,>(items:T[]):T[] => {
 
 
 
+function TagSelector({groupName,available,selected,onChange}:{groupName:string;available:string[];selected:string[];onChange:(tags:string[])=>void}){
+ const [query,setQuery]=useState('');
+ const [browse,setBrowse]=useState(false);
+ const matches=available.filter(t=>t.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+ const toggle=(tag:string,checked:boolean)=>onChange(checked?Array.from(new Set([...selected,tag])):selected.filter(t=>t!==tag));
+ const options=(items:string[])=> <div className="checks" style={{maxHeight:180,overflowY:'auto',padding:8}}>{items.length?items.map(t=><label className="check" key={t}><input type="checkbox" checked={selected.includes(t)} onChange={e=>toggle(t,e.target.checked)}/>{t}</label>):<p className="hint">No matching tags.</p>}</div>;
+ return <div style={{display:'grid',gap:8}}>
+  <label>Search tags<input type="search" aria-label={`Search tags for ${groupName}`} placeholder="Type to find a tag…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  {query.trim()&&options(matches)}
+  <button type="button" className="secondary full" aria-expanded={browse} onClick={()=>setBrowse(v=>!v)} style={{textAlign:'left'}}> {browse?'▾':'▸'} Browse available tags ({available.length})</button>
+  {browse&&options(available)}
+  <p className="hint" style={{margin:0}}>Selected tags ({selected.length})</p>
+  <div style={{display:'flex',flexWrap:'wrap',gap:6}}>{selected.length?selected.map(t=><button type="button" className="secondary small" key={t} aria-label={`Remove ${t} from ${groupName}`} onClick={()=>toggle(t,false)}>{t} ×</button>):<span className="hint">No tags selected</span>}</div>
+ </div>;
+}
+
 function App(){
 
 
 
- const [page,setPage] = useState<'students'|'setup'|'create'|'run'|'results'|'graphs'|'library'|'history'|'data'>('students');
+ const [page,setPage] = useState<'students'|'setup'|'create'|'run'|'results'|'graphs'|'library'|'history'|'data'|'about'>('students');
 
 
 
@@ -217,6 +234,7 @@ function App(){
 
 
  const [libraryCategory,setLibraryCategory] = useState('all');
+ const [librarySource,setLibrarySource]=useState<'all'|'builtin'|'local'>('all');
  const [librarySearch,setLibrarySearch] = useState('');
  const [libraryPage,setLibraryPage] = useState(1);
  const [libraryPageSize,setLibraryPageSize] = useState(24);
@@ -488,6 +506,7 @@ function App(){
  const pools=(list:Stimulus[],rule:TargetRule)=>{const cls=ruleClass(rule),tags=requiredTags(rule),ffc=rule[FFC_KEY];const match=(s:Stimulus)=>tags.length?tags.every(t=>tagsOf(s).includes(t)):!!ffc&&hasCategory(s,ffc);return attributeMode?{goals:list.filter(s=>hasCategory(s,cls)&&match(s)),others:list.filter(s=>hasCategory(s,cls)&&!match(s))}:{goals:list.filter(s=>hasCategory(s,target)),others:list.filter(s=>!hasCategory(s,target))};};
  const configureTargets=(cls:string,mode:'single'|'combined',groups:{name:string;tags:string[]}[])=>{setTarget(cls);setConfiguration(mode);setTagGroups(groups);const found=new Map<string,TargetRule>();if(cls&&groups.length&&groups.every(g=>g.tags.length)){for(const image of stimuli.filter(x=>hasCategory(x,cls))){let combos:string[][]=[[]];for(const g of groups)combos=combos.flatMap(c=>g.tags.filter(t=>tagsOf(image).includes(t)&&!c.includes(t)).map(t=>[...c,t]));for(const c of combos){const k=JSON.stringify([...c].sort());found.set(k,{[CLASS_KEY]:cls,[RULE_TAGS]:k});}}}const rs=[...found.values()];const metadata={__configuration:mode,__groups:JSON.stringify(groups)};setAttributeRules(rs.length?rs.map((r,i)=>i===0?{...r,...metadata}:r):[{[CLASS_KEY]:cls,...metadata}]);if(rs.length>1&&targetMode==='fixed')setTargetMode('manual');};
  const libraryFiltered=stimuli.filter(s=>
+   (librarySource==='all'||(librarySource==='builtin'?s.id.startsWith('builtin-'):!s.id.startsWith('builtin-'))) &&
    (libraryCategory==='all'||(libraryCategory==='__uncategorized__'?!memberships(s).length:hasCategory(s,libraryCategory))) &&
    (!tagFilter||tagsOf(s).includes(tagFilter)) && s.name.toLocaleLowerCase().includes(librarySearch.trim().toLocaleLowerCase())
  ).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
@@ -686,7 +705,7 @@ function App(){
 
  const removeFromLibrary=async(s:Stimulus)=>{
 
-   const confirmed=window.confirm(`Permanently delete "${s.name}" from the shared image library?\n\nThis image will also be removed from EVERY saved program that uses it. This cannot be undone.`);
+   const confirmed=window.confirm(`Permanently delete "${s.name}" from the shared image library?\n\nThis image will also be removed from EVERY saved program that uses it. This cannot be undone.${s.id.startsWith('builtin-')?" The original built-in image will return on the next application load.":""}`);
 
    if(!confirmed)return;
 
@@ -867,9 +886,70 @@ function App(){
  };
  const renameCategory=()=>editCategory(false);
  const deleteCategory=()=>editCategory(true);
+ const importBuiltinStimuli=async()=>{
+   if(!ready||categoryBusy)return;
+   setCategoryBusy(true);
+   const added:Stimulus[]=[];
+   let skipped=0,failed=0;
+   try{
+     const base=new URL(import.meta.env.BASE_URL+'stimuli/',window.location.href);
+     const response=await fetch(new URL('manifest.json',base),{cache:'no-cache'});
+     if(!response.ok)throw new Error('Manifest HTTP '+response.status);
+     const manifest:unknown=await response.json();
+     if(!Array.isArray(manifest))throw new Error('Invalid stimulus manifest');
+     const existing=await mediaAll();
+     // Retire only the known legacy dog variants, never local uploads or shapes.
+     const retired=new Set<string>();
+     const retainedDogIds=new Set(manifest.filter(item=>item&&typeof item.id==='string'&&/^builtin-dog-(black|brown|white)-7$/.test(item.id)&&Array.isArray(item.tags)&&!item.tags.some((t:unknown)=>typeof t==='string'&&/^Size \d+$/i.test(t))).map(item=>item.id));
+     if(retainedDogIds.size===3){
+       for(const entry of existing){
+         if(entry.kind!=='image')continue;
+         if(/^builtin-dog-(black|brown|white)-[1-6]$/.test(entry.id)){
+           await mediaDelete(entry.id);retired.add(entry.id);
+           setStimuli(prev=>prev.filter(s=>s.id!==entry.id));
+           setLibrarySelected(prev=>prev.filter(id=>id!==entry.id));
+         }else if(retainedDogIds.has(entry.id)){
+           const attributes={...entry.attributes,[TAG_KEY]:tagsOf(entry).filter(t=>!/^Size \d+$/i.test(t))};
+           const next={...entry,name:entry.name.replace(/ — size \d+$/i,''),attributes};
+           await mediaPut(next);
+           setStimuli(prev=>prev.map(s=>s.id===entry.id?{...s,name:next.name,attributes}:s));
+         }
+       }
+     }
+     const ids=new Set(existing.filter(e=>!retired.has(e.id)).map(e=>e.id));
+     const strings=(value:unknown):string[]=>Array.isArray(value)?value.filter((v):v is string=>typeof v==='string'&&!!v.trim()):[];
+     for(const item of manifest){
+       if(!item||typeof item.id!=='string'||!item.id.startsWith('builtin-')||typeof item.name!=='string'||typeof item.path!=='string'){failed++;continue;}
+       if(ids.has(item.id)){skipped++;continue;}
+       try{
+         const url=new URL(item.path,base);
+         if(!url.href.startsWith(base.href))throw new Error('Invalid image path');
+         const result=await fetch(url);
+         if(!result.ok)throw new Error('Image HTTP '+result.status);
+         const blob=await result.blob();
+         if(!blob.type.startsWith('image/'))throw new Error('Not an image');
+         const cats=Array.from(new Set(strings(item.categories))).map(c=>categories.find(old=>normalize(old)===normalize(c))??c);
+         const attributes:Attributes={[TAG_KEY]:Array.from(new Set([...strings(item.tags),...strings(item.features),...strings(item.functions),...strings(item.classes)]))};
+         const entry:MediaEntry={id:item.id,name:item.name,kind:'image',blob,category:cats[0]??'',categories:cats,attributes};
+         await mediaPut(entry);
+         const localUrl=URL.createObjectURL(blob);fileUrls.current.push(localUrl);
+         added.push({id:entry.id,name:entry.name,url:localUrl,category:entry.category??'',categories:cats,attributes});
+         ids.add(entry.id);
+       }catch(error){failed++;console.error('Built-in stimulus import failed',item.id,error);}
+     }
+     setStatus(`Built-in library: ${added.length} imported, ${skipped} already present, ${failed} failed.`);
+   }catch(error){setStatus('Built-in library import failed: '+(error instanceof Error?error.message:String(error)));}
+   finally{
+     setStimuli(prev=>[...prev,...added.filter(x=>!prev.some(y=>y.id===x.id))]);
+     setCategories(prev=>Array.from(new Set([...prev,...added.flatMap(memberships)])));
+     setCategoryBusy(false);
+   }
+ };
+ const autoBuiltinStarted=useRef(false);
+ useEffect(()=>{if(!ready||autoBuiltinStarted.current)return;autoBuiltinStarted.current=true;void importBuiltinStimuli();},[ready]);
  const uploadImages=async(files:FileList|null)=>{
    if(!files||!ready||categoryBusy)return;setCategoryBusy(true);const added:Stimulus[]=[];
-   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]/g,' ');await mediaPut({id,name,kind:'image',blob:f,category:'',categories:[]});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category:'',categories:[]});}setStatus(`${added.length} image(s) uploaded.`);}catch{setStatus('Upload interrupted; successfully saved images retained.');}finally{setStimuli(prev=>[...prev,...added]);setLibraryCategory('all');setLibrarySearch('');setLibraryPage(1);setCategoryBusy(false);}
+   try{for(const f of Array.from(files).filter(f=>f.type.startsWith('image/'))){const id=uid(),name=f.name.replace(/\.[^.]+$/,'').replace(/[_-]/g,' ');await mediaPut({id,name,kind:'image',blob:f,category:'',categories:[]});const url=URL.createObjectURL(f);fileUrls.current.push(url);added.push({id,name,url,category:'',categories:[]});}setStatus(`${added.length} image(s) uploaded.`);}catch{setStatus('Upload interrupted; successfully saved images retained.');}finally{setStimuli(prev=>[...prev,...added]);setLibrarySource('all');setLibraryCategory('all');setTagFilter('');setLibrarySearch('');setLibraryPage(1);setCategoryBusy(false);}
  };
 
  const normalizeAudioName = (name:string) => name.trim().normalize('NFC').toLocaleLowerCase();
@@ -1124,7 +1204,8 @@ function App(){
 @media(max-width:620px){.dtt-setup-sticky-actions{padding:10px;gap:6px}.dtt-setup-action-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}.dtt-setup-action-buttons button{font-size:11px;padding:8px 5px;line-height:1.25}.dtt-setup-save-status{width:100%;text-align:center}}
 
 .dtt-shell{display:grid;grid-template-columns:224px minmax(0,1fr);gap:24px;max-width:1480px;margin:auto;align-items:start}
-.dtt-sidebar{position:sticky;top:18px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:20px 12px;box-shadow:0 6px 30px rgba(15,23,42,.045)}
+ .dtt-about-nav{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:13px 14px;border:0;border-top:1px solid #dce5eb;background:transparent;color:#19354a;font-size:13px;font-weight:600;text-align:left;cursor:pointer;border-radius:7px}.dtt-about-nav:hover,.dtt-about-nav[aria-current=page]{background:#e8f5f2;color:#176c67}
+ .dtt-sidebar{position:sticky;top:18px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:20px 12px;box-shadow:0 6px 30px rgba(15,23,42,.045)}
 .dtt-brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid #e2e8f0;margin-bottom:16px}
 .dtt-brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#dbeafe;color:#1d4ed8;font-size:23px;font-weight:800}
 .dtt-brand strong{display:block;color:#0f172a;font-size:15px;line-height:1.2}.dtt-brand small{font-size:10px;letter-spacing:1.3px;color:#64748b}
@@ -1207,16 +1288,17 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
 `}</style>
 <div className={`dtt-shell ${page==='run'?'':'dtt-professional'}`}>
 <aside className="dtt-sidebar" aria-label="Workspace navigation">
- <div className="dtt-brand"><span className="dtt-brand-mark" style={{padding:0,background:"transparent"}}><svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="Trial Tech Learning logo"><rect x="5" y="5" width="110" height="110" rx="24" fill="#19354a"/><rect x="23" y="44" width="21" height="32" rx="5" fill="#ffffff"/><rect x="49" y="44" width="21" height="32" rx="5" fill="#51c4b5"/><rect x="75" y="44" width="21" height="32" rx="5" fill="#ffffff"/><path d="M54 59 L59 64 L66 54" stroke="#19354a" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div><strong>Trial Tech Learning</strong><small>A Local Workspace</small></div></div>
+ <div className="dtt-brand"><span className="dtt-brand-mark" style={{padding:0,background:"transparent"}}><svg viewBox="0 0 120 120" width="100%" height="100%" role="img" aria-label="Trial Tech logo"><rect x="5" y="5" width="110" height="110" rx="24" fill="#19354a"/><rect x="23" y="44" width="21" height="32" rx="5" fill="#ffffff"/><rect x="49" y="44" width="21" height="32" rx="5" fill="#51c4b5"/><rect x="75" y="44" width="21" height="32" rx="5" fill="#ffffff"/><path d="M54 59 L59 64 L66 54" stroke="#19354a" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div><strong>Trial Tech</strong><small>A Local Workspace</small></div></div>
  <BranchedMenu activeValue={page} defaultOpen={[0,1,2]} width={260} rowHeight={48} indent={26} trunk={8} radius={7} color="#19354a" accentColor="#176c67" lineColor="#cbd5e1" fontSize={13} items={[
  {label:'Workspace',children:[{value:'students',label:'Learners',icon:<AppIcon name="users" size={16}/>},{value:'library',label:'Library',icon:<AppIcon name="images" size={16}/>} ]},
  {label:'Instruction',children:[{value:'setup',label:'Start Trials',icon:<AppIcon name="clipboard" size={16}/>},{value:'create',label:'Create or Edit a Program',icon:<AppIcon name="clipboard" size={16}/>} ]},
  {label:'Data & Analytics',children:[{value:'history',label:'Student Trials',icon:<AppIcon name="trials" size={16}/>},{value:'graphs',label:'Performance Graphs',icon:<AppIcon name="chart" size={16}/>},{value:'data',label:'Data Management',icon:<AppIcon name="database" size={16}/>} ]}
  ]} onSelect={(value:string)=>{if(value==='history')openHistory();else if(value==='graphs'){setGraphProgramId(activeProgramId||studentPrograms(savedPrograms)[0]?.id||'');setPage('graphs');}else if(value==='students'||value==='library'||value==='setup'||value==='create'||value==='data')setPage(value);}}/>
+ <button type="button" className="dtt-about-nav" aria-current={page==='about'?'page':undefined} onClick={()=>setPage('about')}><AppIcon name="info" size={16}/> About</button>
  <div className="dtt-side-note">● Stored locally on this device<br/>Save program changes before starting a session.</div>
 </aside>
 <div className="dtt-content">
-<header><div><span className="eyebrow">HOME / {page==='students'?'LEARNERS':page==='setup'?'START TRIALS':page==='create'?'CREATE OR EDIT A PROGRAM':page==='library'?'LIBRARY':page==='run'?'STUDENT TRIALS':page==='results'?'SESSION RESULTS':page==='history'?'STUDENT TRIAL HISTORY':page==='data'?'DATA MANAGEMENT':'PERFORMANCE GRAPHS'}</span><h1>{page==='students'?'Learners':page==='setup'?'Start Trials':page==='create'?'Create or Edit a Program':page==='run'?'Student trials':page==='results'?'Session results':page==='library'?'Library':page==='history'?'Student trial history':page==='data'?'Data management':'Performance graphs'}</h1></div><span className="tag">● Local only</span></header>
+<header><div><span className="eyebrow">HOME / {page==='students'?'LEARNERS':page==='setup'?'START TRIALS':page==='create'?'CREATE OR EDIT A PROGRAM':page==='library'?'LIBRARY':page==='run'?'STUDENT TRIALS':page==='results'?'SESSION RESULTS':page==='history'?'STUDENT TRIAL HISTORY':page==='data'?'DATA MANAGEMENT':page==='about'?'ABOUT':'PERFORMANCE GRAPHS'}</span><h1>{page==='students'?'Learners':page==='setup'?'Start Trials':page==='create'?'Create or Edit a Program':page==='run'?'Student trials':page==='results'?'Session results':page==='library'?'Library':page==='history'?'Student trial history':page==='data'?'Data management':page==='about'?'About':'Performance graphs'}</h1></div><span className="tag">● Local only</span></header>
 <nav className="dtt-mobile-nav" aria-label="App pages">
  <button aria-current={page==='students'?'page':undefined} onClick={()=>setPage('students')}><AppIcon name="users" size={17}/> Learners</button>
  <button aria-current={page==='setup'?'page':undefined} onClick={()=>setPage('setup')}><AppIcon name="clipboard" size={17}/> Start Trials</button>
@@ -1225,6 +1307,7 @@ main:has(.dtt-run-only) .dtt-content{width:100%;max-width:none}
  <button aria-current={page==='history'?'page':undefined} onClick={openHistory}><AppIcon name="trials" size={17}/> Student trials</button>
  <button aria-current={page==='graphs'?'page':undefined} onClick={()=>{setGraphProgramId(activeProgramId||studentPrograms(savedPrograms)[0]?.id||'');setPage('graphs');}}><AppIcon name="chart" size={17}/> Performance graphs</button>
  <button aria-current={page==='data'?'page':undefined} onClick={()=>setPage('data')}><AppIcon name="database" size={17}/> Data management</button>
+ <button aria-current={page==='about'?'page':undefined} onClick={()=>setPage('about')}><AppIcon name="info" size={17}/> About</button>
 </nav>
  {page==='students'&&<section className="panel">
   <h2>Learner profiles</h2>
@@ -1246,7 +1329,7 @@ Select a learner before starting trials. Programs, session history and graphs st
   <div className={'dtt-setup-save-status '+(page==='setup'&&sessionBlockers.length?'unsaved':isProgramSaved?'saved':'unsaved')} role="status" aria-live="polite" style={{textAlign:'right',whiteSpace:'normal',maxWidth:480}}>{page==='setup'?(sessionBlockers.length?<><strong>Cannot start session</strong>{sessionBlockers.map(message=><div key={message}>{message}</div>)}</>:`✓ All changes saved · Ready to start (${arraySize} images per trial)`):isProgramSaved?'✓ All changes saved':activeProgramId?'● Unsaved changes':'● New program — not saved yet'}</div>
 </div>}
  {page==='setup'&&activeStudent&&<><section className="panel"><h2>Saved programs · {activeStudent.name}</h2><p className="hint">{status}. Programs are stored on this device. Save again after making changes.</p><div className="actions"><select value={selectedProgramId} onChange={e=>{const id=e.target.value;setSelectedProgramId(id);if(id)loadProgram(id);else setActiveProgramId(null);}}><option value="">Choose saved program…</option>{studentPrograms(savedPrograms).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="secondary" disabled={!selectedProgramId} onClick={()=>deleteProgram(selectedProgramId)}>Delete program</button></div><p className="hint">Editing: {program||'No program selected'}</p><p className="hint">Saved sessions: {studentSessions(sessionHistory).length}. <button className="secondary small" onClick={openHistory}>View past trials</button> Session CSV exports are available in Student Trials. Full workspace backup is available in Data Management.</p><button className="secondary" disabled={!activeProgramId} onClick={()=>setPage('create')}>Edit selected program</button></section></>}
- {page==='create'&&activeStudent&&<><section className="panel"><h2>Load a Program</h2><p className="hint">Choose any saved program. Editing opens the original student's workspace; copying creates an independent program for {activeStudent.name}. Deleting keeps shared images and past sessions.</p><div className="actions"><select aria-label="Load a Program" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose a saved program…</option>{savedPrograms.map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;loadProgram(templateProgramId,true);}}>Edit selected program</button><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>deleteProgram(templateProgramId,true)}>Delete selected program</button><button className="secondary" type="button" disabled={!templateProgramId||savedPrograms.some(p=>p.id===templateProgramId&&p.studentId===studentId)} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;assignTemplate();}}>Copy to current student</button></div><p className="hint">Editing: {program||'No program selected'} · {activeStudent.name}</p></section>{!program.trim()?<section className="panel"><p>Click New Program to name and configure a program, or load a saved program above.</p></section>:<><section className="panel"><h2>{program}</h2><button className="secondary" onClick={()=>{const name=window.prompt('Rename program:',program)?.trim();if(!name)return;if(savedPrograms.some(p=>p.id!==activeProgramId&&p.studentId===studentId&&normalize(p.name)===normalize(name))){alert('A program with this name already exists.');return;}setProgram(name);}}>Rename program</button></section><div className="layout"><section className="panel"><h2>Skill acquisition settings</h2>{!attributeMode?<><label>Stimulus Category<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Select a stimulus category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">Legacy category-only program.</p><button className="secondary" onClick={()=>{setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:target}]);setTargetMode('fixed');}}>Use feature, function, or class</button></>:<><label>Target Configuration<select value={configuration} onChange={e=>{const mode=e.target.value as 'single'|'combined';configureTargets(target,mode,mode==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}]);}}><option value="single">Individual Tags</option><option value="combined">Tag Combinations</option></select></label><label>Category<select value={target} onChange={e=>configureTargets(e.target.value,configuration,configuration==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}])}><option value="">Select category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">{configuration==='single'?'Select each tag to teach as a separate target.':'Select one or more tags in each group. One tag from each group forms a target.'}</p>{(configuration==='single'?[{name:'Individual tags',tags:attributeRules.flatMap(requiredTags)}]:tagGroups).map((g,i)=><div key={i} style={{border:'1px solid #ddd',padding:12,marginBottom:12}}>{configuration==='combined'&&<label>Group name<input value={g.name} onChange={e=>configureTargets(target,configuration,tagGroups.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/></label>}<div className="checks">{Array.from(new Set(stimuli.filter(x=>hasCategory(x,target)).flatMap(tagsOf))).sort().map(t=><label className="check" key={t}><input type="checkbox" checked={g.tags.includes(t)} onChange={e=>{const tags=e.target.checked?[...new Set([...g.tags,t])]:g.tags.filter(x=>x!==t);configureTargets(target,configuration,configuration==='single'?[{name:'Individual tags',tags}]:tagGroups.map((x,j)=>j===i?{...x,tags}:x));}}/>{t}</label>)}</div>{configuration==='combined'&&tagGroups.length>2&&<button className="secondary small" onClick={()=>configureTargets(target,configuration,tagGroups.filter((_,j)=>j!==i))}>Remove group</button>}</div>)}{configuration==='combined'&&<button className="secondary" onClick={()=>configureTargets(target,configuration,[...tagGroups,{name:`Group ${tagGroups.length+1}`,tags:[]}])}>Add Tag Group</button>}<h3>Available Targets</h3><p>{attributeRules.filter(r=>pools(currentImages,r).goals.length>0).length} matching targets</p><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{attributeRules.filter(r=>requiredTags(r).length||r[FFC_KEY]).map((r,i)=><span key={i} style={{padding:8,border:'1px solid #ddd',borderRadius:8}}>{requiredTags(r).join(' + ')||r[FFC_KEY]} · {pools(currentImages,r).goals.length} exemplars</span>)}</div><p className="hint">Only combinations with matching images are generated. Save the program before starting a session.</p>{attributeRules.length>0&&<label>Target presentation<select value={targetMode} onChange={e=>setTargetMode(e.target.value as TargetMode)}><option value="fixed">Fixed (first target only)</option><option value="random">Randomized</option><option value="sequential">Sequential</option><option value="manual">Manual — teacher selects each target</option></select></label>}<p className="hint">One target is sufficient. Each trial presents exactly one correct image and eligible distractors from its stimulus class.</p></>}<label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{![1,2,3,4,5,6,7].includes(arraySize)&&<option value={arraySize} disabled>{arraySize} images (legacy)</option>}{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><p className="hint">Array size is exact: one correct target and the remaining positions must be eligible distractors.</p><h3>Library</h3><p className="hint">Images are selected automatically from the shared library using your selected category and required tags. Manage images and categories in the Library.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Library →</button></section>
+ {page==='create'&&activeStudent&&<><section className="panel"><h2>Load a Program</h2><p className="hint">Choose any saved program. Editing opens the original student's workspace; copying creates an independent program for {activeStudent.name}. Deleting keeps shared images and past sessions.</p><div className="actions"><select aria-label="Load a Program" value={templateProgramId} onChange={e=>setTemplateProgramId(e.target.value)}><option value="">Choose a saved program…</option>{savedPrograms.map(p=><option key={p.id} value={p.id}>{p.name} — {students.find(st=>st.id===p.studentId)?.name||'Unassigned program'}</option>)}</select><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;loadProgram(templateProgramId,true);}}>Edit selected program</button><button className="secondary" type="button" disabled={!templateProgramId} onClick={()=>deleteProgram(templateProgramId,true)}>Delete selected program</button><button className="secondary" type="button" disabled={!templateProgramId||savedPrograms.some(p=>p.id===templateProgramId&&p.studentId===studentId)} onClick={()=>{if(!isProgramSaved&&(activeProgramId||program.trim())&&!window.confirm('Discard unsaved program settings?'))return;assignTemplate();}}>Copy to current student</button></div><p className="hint">Editing: {program||'No program selected'} · {activeStudent.name}</p></section>{!program.trim()?<section className="panel"><p>Click New Program to name and configure a program, or load a saved program above.</p></section>:<><section className="panel"><h2>{program}</h2><button className="secondary" onClick={()=>{const name=window.prompt('Rename program:',program)?.trim();if(!name)return;if(savedPrograms.some(p=>p.id!==activeProgramId&&p.studentId===studentId&&normalize(p.name)===normalize(name))){alert('A program with this name already exists.');return;}setProgram(name);}}>Rename program</button></section><div className="layout"><section className="panel"><h2>Skill acquisition settings</h2>{!attributeMode?<><label>Stimulus Category<select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Select a stimulus category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">Legacy category-only program.</p><button className="secondary" onClick={()=>{setAttributeMode(true);setAttributeRules([{[CLASS_KEY]:target}]);setTargetMode('fixed');}}>Use feature, function, or class</button></>:<><label>Target Configuration<select value={configuration} onChange={e=>{const mode=e.target.value as 'single'|'combined';configureTargets(target,mode,mode==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}]);}}><option value="single">Individual Tags</option><option value="combined">Tag Combinations</option></select></label><label>Category<select value={target} onChange={e=>configureTargets(e.target.value,configuration,configuration==='single'?[{name:'Individual tags',tags:[]}]:[{name:'Group 1',tags:[]},{name:'Group 2',tags:[]}])}><option value="">Select category</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><p className="hint">{configuration==='single'?'Select each tag to teach as a separate target.':'Select one or more tags in each group. One tag from each group forms a target.'}</p><details style={{border:'1px solid #d8e3e5',borderRadius:8,padding:12,marginBottom:12}}><summary style={{cursor:'pointer',fontWeight:600}}>How to configure targets</summary><p className="hint">Select all tags you intend to teach within the program.</p><p><strong>Example 1 — Shape identification</strong><br/>Group 1: Circle, Square, Triangle</p><p className="hint">Generated targets (3)</p><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{['Circle','Square','Triangle'].map(t=><span key={t} style={{padding:'4px 8px',border:'1px solid #ddd',borderRadius:8}}>{t}</span>)}</div><hr/><p><strong>Example 2 — Color and shape identification</strong><br/>Group 1: Red, Blue<br/>Group 2: Circle, Square, Triangle</p><p className="hint">Generated targets (6)</p><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{['Red','Blue'].flatMap(c=>['Circle','Square','Triangle'].map(t=>`${c} ${t}`)).map(t=><span key={t} style={{padding:'4px 8px',border:'1px solid #ddd',borderRadius:8}}>{t}</span>)}</div></details>{(configuration==='single'?[{name:'Individual tags',tags:tagGroups[0]?.tags?.length?tagGroups[0].tags:Array.from(new Set(attributeRules.flatMap(requiredTags)))}]:tagGroups).map((g,i)=><div key={i} style={{border:'1px solid #ddd',padding:12,marginBottom:12}}>{configuration==='combined'&&<label>Group name<input value={g.name} onChange={e=>configureTargets(target,configuration,tagGroups.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/></label>}<TagSelector key={`${activeProgramId??program}:${target}:${configuration}:${i}`} groupName={g.name} available={Array.from(new Set(stimuli.filter(x=>hasCategory(x,target)).flatMap(tagsOf))).sort()} selected={g.tags} onChange={tags=>configureTargets(target,configuration,configuration==='single'?[{name:'Individual tags',tags}]:tagGroups.map((x,j)=>j===i?{...x,tags}:x))}/>{configuration==='combined'&&tagGroups.length>2&&<button className="secondary small" onClick={()=>configureTargets(target,configuration,tagGroups.filter((_,j)=>j!==i))}>Remove group</button>}</div>)}{configuration==='combined'&&<button className="secondary" onClick={()=>configureTargets(target,configuration,[...tagGroups,{name:`Group ${tagGroups.length+1}`,tags:[]}])}>Add Tag Group</button>}<h3>Available Targets</h3><p>{attributeRules.filter(r=>pools(currentImages,r).goals.length>0).length} matching targets</p><div style={{display:'flex',flexWrap:'wrap',gap:8}}>{attributeRules.filter(r=>requiredTags(r).length||r[FFC_KEY]).map((r,i)=><span key={i} style={{padding:8,border:'1px solid #ddd',borderRadius:8}}>{requiredTags(r).join(' + ')||r[FFC_KEY]} · {pools(currentImages,r).goals.length} exemplars</span>)}</div><p className="hint">Only combinations with matching images are generated. Save the program before starting a session.</p>{attributeRules.length>0&&<label>Target presentation<select value={targetMode} onChange={e=>setTargetMode(e.target.value as TargetMode)}><option value="fixed">Fixed (first target only)</option><option value="random">Randomized</option><option value="sequential">Sequential</option><option value="manual">Manual — teacher selects each target</option></select></label>}<p className="hint">One target is sufficient. Each trial presents exactly one correct image and eligible distractors from its stimulus class.</p></>}<label>Array size<select value={arraySize} onChange={e=>setArraySize(Number(e.target.value))}>{![1,2,3,4,5,6,7].includes(arraySize)&&<option value={arraySize} disabled>{arraySize} images (legacy)</option>}{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n} images</option>)}</select></label><p className="hint">Array size is exact: one correct target and the remaining positions must be eligible distractors.</p><h3>Library</h3><p className="hint">Images are selected automatically from the shared library using your selected category and required tags. Manage images and categories in the Library.</p><button className="secondary full" onClick={()=>setPage('library')}>Open Library →</button></section>
 
 
 
@@ -1279,6 +1362,20 @@ Select a learner before starting trials. Programs, session history and graphs st
 
 
 
+ {page==='about'&&<section className="panel" aria-label="About Trial Tech">
+  <h2>About Trial Tech</h2>
+  <p>Trial Tech is a local workspace designed to support targeting skills within the Verbal Behavior Milestones Assessment and Placement Program (VB-MAPP), discrete-trial training (DTT), skill acquisition, and performance monitoring.</p>
+  <h3>Developer</h3><p>Joseph LaBarbera</p>
+  <h3>Application features</h3>
+  <ul><li>Learner profiles and individualized skill programs</li><li>Custom stimulus libraries and feature, function, and class tags</li><li>Configurable trial arrays, prompting, and error correction</li><li>Trial history, performance graphs, and workspace backups</li></ul>
+  <h3>Image Sources</h3>
+  <p>All images are sourced using openly licensed photographs from Wikimedia Commons, Openverse, and USDA Animal Photography.</p>
+  <h3>Privacy and intended use</h3>
+  <p>Trial Tech is a development prototype and has not been clinically validated. It is not represented as HIPAA- or FERPA-compliant and is not an official clinical or educational record system. Do not enter identifying learner information. Records are designed to be stored locally; exported backups are not encrypted.</p>
+  <h3>Stimulus credits and licensing</h3>
+  <p>Users are responsible for ensuring that they have permission to use uploaded media. Credits and licensing for future built-in photographic stimuli will be documented when those assets are added.</p>
+  <h3>Application version</h3><p>0.5.0-alpha</p>
+ </section>}
  {page==='data'&&<section className="panel" aria-label="Data backup and restore">
   <h2>Data management</h2>
   <p className="hint">Download a complete backup of student profiles, saved programs, sessions, categories, images and audio. Backups are <strong>not encrypted</strong>; keep them in an approved, secure location. Do not include identifying learner information.</p>
@@ -1294,6 +1391,8 @@ Select a learner before starting trials. Programs, session history and graphs st
      <div><h2 style={{marginBottom:4}}>Library</h2><p className="hint">{stimuli.length} images in the shared library</p></div>
    </div>
    <p className="hint">{status}</p>
+   <p className="hint">Built-in images are added automatically. Your uploaded images remain available in the same library.</p>
+   <button className="secondary" disabled={!ready||categoryBusy} onClick={()=>void importBuiltinStimuli()}>Refresh built-in images</button>
    <div style={{margin:'16px 0',padding:16,border:'1px solid #dbe4ee',borderRadius:12,background:'#f8fafc'}}><div style={{fontWeight:700,marginBottom:10}}>Upload New Images</div><label className="upload">+ Choose images<input hidden multiple disabled={!ready||categoryBusy} type="file" accept="image/*" onChange={e=>{void uploadImages(e.target.files);e.target.value='';}}/></label><p className="hint">Images are uploaded without categories. Assign categories below.</p></div>
    <div style={{display:'flex',flexDirection:'column',gap:16,alignItems:'stretch',margin:'16px 0',padding:16,border:'1px solid #dbe4ee',borderRadius:12,background:'#f8fafc'}}>
      <div style={{minWidth:0}}>
@@ -1317,6 +1416,7 @@ Select a learner before starting trials. Programs, session history and graphs st
 
    <fieldset disabled={categoryBusy||!ready} style={{border:'1px solid #dbe4ee',borderRadius:12,padding:16,margin:'16px 0'}}><legend>Custom tags</legend><p className="hint">Select images below, then create a tag or assign an existing tag. Tags are reusable across categories.</p><div className="actions"><input value={newTag} placeholder="New tag name" onChange={e=>setNewTag(e.target.value)}/><button className="secondary" disabled={!newTag.trim()||!librarySelected.length} onClick={()=>{void changeTags(librarySelected,newTag);setNewTag('');}}>Create and assign tag</button><select value={bulkTag} onChange={e=>setBulkTag(e.target.value)}><option value="">Choose existing tag</option>{allTags.map(t=><option key={t}>{t}</option>)}</select><button className="secondary" disabled={!bulkTag||!librarySelected.length} onClick={()=>void changeTags(librarySelected,bulkTag)}>Assign tag to selected</button><button className="secondary" disabled={!bulkTag||!librarySelected.length} onClick={()=>void changeTags(librarySelected,bulkTag,true)}>Remove tag from selected</button><button className="secondary" disabled={!bulkTag} onClick={()=>{const n=window.prompt('Rename tag',bulkTag)?.trim();if(n&&!allTags.some(t=>t.toLowerCase()===n.toLowerCase()))void changeTags(stimuli.filter(s=>tagsOf(s).includes(bulkTag)).map(s=>s.id),bulkTag,false,n);}}>Rename tag</button><button className="secondary" disabled={!bulkTag} onClick={()=>{if(window.confirm('Delete this tag from all images? Affected targets must be reconfigured.'))void changeTags(stimuli.filter(s=>tagsOf(s).includes(bulkTag)).map(s=>s.id),bulkTag,false,'');}}>Delete tag</button></div></fieldset>
    <div className="actions" style={{alignItems:'end',flexWrap:'wrap',margin:'16px 0'}}>
+     <label>Image source<select value={librarySource} onChange={e=>{setLibrarySource(e.target.value as 'all'|'builtin'|'local');setLibraryPage(1);setLibrarySelected([]);}}><option value="all">All images</option><option value="builtin">Built-in</option><option value="local">Local uploads</option></select></label>
      <label>Search<input value={librarySearch} placeholder="Search image names…" onChange={e=>{setLibrarySearch(e.target.value);setLibraryPage(1);}}/></label>
      <label>Category<select value={libraryCategory} onChange={e=>{setLibraryCategory(e.target.value);setLibraryPage(1);}}><option value="all">All images</option><option value="__uncategorized__">Uncategorized</option>{categories.map(c=><option key={c} value={c}>{c} ({stimuli.filter(s=>hasCategory(s,c)).length})</option>)}</select></label>
      <label>Tag<select value={tagFilter} onChange={e=>{setTagFilter(e.target.value);setLibraryPage(1);}}><option value="">All tags</option>{allTags.map(t=><option key={t}>{t}</option>)}</select></label>
@@ -1545,9 +1645,9 @@ function PrivacyGate(){
  if(accepted)return <App/>;
  return <main style={{maxWidth:760}}>
    <section className="panel" aria-labelledby="privacy-title">
-     <p className="eyebrow">TRIALTECHLEARNING</p>
+     <p className="eyebrow">TRIAL TECH</p>
      <h1 id="privacy-title">Privacy and Confidentiality Agreement</h1>
-     <p>TrialTechLearning is an educational and skill acquisition tool. It is not represented as HIPAA- or FERPA-compliant and is not intended to serve as an official clinical or educational record system.</p>
+     <p>Trial Tech is an educational and skill acquisition tool. It is not represented as HIPAA- or FERPA-compliant and is not intended to serve as an official clinical or educational record system.</p>
      <p>Do not enter, upload, import, or share personally identifiable information (PII), protected health information (PHI), or other information that could reasonably identify a learner.</p>
      <ul style={{lineHeight:1.6}}>
        <li>Use randomly assigned, non-identifying learner IDs instead of names or initials.</li>
@@ -1558,7 +1658,7 @@ function PrivacyGate(){
      <p>Application records are designed to be stored locally. Local storage and learner IDs alone do not guarantee de-identification or regulatory compliance. Hosting providers may process ordinary connection metadata.</p>
      <p>Do not use the application if you cannot meet these requirements.</p>
      <label className="check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>I have read and understand this notice and agree not to enter or upload identifying learner information.</label>
-     <button className="primary full" disabled={!checked} onClick={()=>{if(!checked)return;try{localStorage.setItem(PRIVACY_NOTICE_KEY,'accepted');}catch{/* Require acknowledgment again on next load if storage is unavailable. */}setAccepted(true);}}>I agree — Continue to TrialTechLearning</button>
+     <button className="primary full" disabled={!checked} onClick={()=>{if(!checked)return;try{localStorage.setItem(PRIVACY_NOTICE_KEY,'accepted');}catch{/* Require acknowledgment again on next load if storage is unavailable. */}setAccepted(true);}}>I agree — Continue to Trial Tech</button>
    </section>
  </main>;
 }
